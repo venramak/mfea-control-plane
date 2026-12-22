@@ -1,0 +1,18 @@
+# Tax domain pack (example). Values in the study corpus are invented; this is not tax advice.
+pack: tax
+version: 0.1
+concepts:
+  - {id: gst_rate, definition: "GST rate for a supply category", unit: percent, effective_dated: true}
+  - {id: tds_rate, definition: "TDS rate for a payment category", unit: percent, effective_dated: true}
+  - {id: tds_threshold, definition: "Annual threshold above which TDS applies", unit: INR, effective_dated: true}
+  - {id: client_turnover, definition: "A client's turnover for a financial year", unit: INR, classification: Restricted}
+purposes:
+  answer_tax_question: {time_sensitive: true}
+  prepare_return: {time_sensitive: true, high_risk: true}
+  training: {}
+rules:
+  - "Every rule asset carries valid_from and valid_to; questions about a past return pass as_of (SPEC R-4.4a, R-4.4b)."
+  - "Client files are Restricted and never released for training a model served to staff without matching clearance (R-8.2)."
+  - "Rates and thresholds live in retrieval, not in fine-tuned weights (R-8.4)."
+hard_cases: [EX-08, EX-08b, EX-21, EX-21b, EX-21c, EX-12c]
+study: domain_study/run_study.py

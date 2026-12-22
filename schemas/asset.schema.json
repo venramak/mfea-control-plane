@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mfea.dev/schemas/0.1/asset.schema.json",
+  "title": "MFEA Asset (IOCPL control record)",
+  "type": "object",
+  "required": [
+    "state",
+    "version",
+    "purposes",
+    "classification",
+    "owner"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "document",
+        "table",
+        "dataset",
+        "chunk",
+        "embedding",
+        "memory",
+        "feature",
+        "model",
+        "prompt",
+        "api",
+        "dashboard"
+      ]
+    },
+    "state": {
+      "enum": [
+        "Uncertified",
+        "Certified",
+        "Expiring",
+        "Superseded",
+        "Blocked"
+      ]
+    },
+    "version": {
+      "type": "string"
+    },
+    "certification_expires": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+    },
+    "superseded_by": {
+      "type": "string"
+    },
+    "derived_from": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "purposes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "classification": {
+      "enum": [
+        "Public",
+        "Internal",
+        "Confidential",
+        "Restricted"
+      ]
+    },
+    "owner": {
+      "type": "string"
+    },
+    "concept": {
+      "type": "string"
+    },
+    "freshness": {
+      "enum": [
+        "Fresh",
+        "Aging",
+        "Stale"
+      ]
+    },
+    "legal_hold": {
+      "type": "boolean"
+    },
+    "valid_from": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+    },
+    "valid_to": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+    },
+    "jurisdictions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_agent_roles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_user_roles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lapse_reason": {
+      "type": "string"
+    },
+    "model_profile": {
+      "$ref": "model_profile.schema.json"
+    }
+  },
+  "additionalProperties": true
+}

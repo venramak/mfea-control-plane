@@ -1,0 +1,17 @@
+# Agriculture domain pack (example).
+pack: agriculture
+version: 0.1
+concepts:
+  - {id: pest_advisory, definition: "Advisory for a pest outbreak in a district", freshness_days: 7, scoped_by: [district, crop, season]}
+  - {id: pesticide_label, definition: "Approved use, dose and pre-harvest interval for a product", authority: regulator}
+  - {id: mandi_price, definition: "Market price for a commodity at a market on a date", freshness_days: 1}
+  - {id: farmer_record, definition: "Landholding and subsidy record of a farmer", classification: Restricted}
+purposes:
+  advise_farmer: {time_sensitive: true, high_risk: true}
+  market_summary: {time_sensitive: true}
+rules:
+  - "A withdrawn pesticide label is Blocked at once; every chunk and memory derived from it is refused (R-4.2)."
+  - "Advisories are Stale after their freshness window and refused for advise_farmer (R-4.4)."
+  - "Advisories are scoped by district; a district outside the policy's scope is refused (jurisdiction, R-4.4 / PURPOSE_NOT_ALLOWED)."
+  - "Edge devices in low-connectivity areas use signed, expiring policy bundles (R-5.3)."
+hard_cases: [HC-05, HC-04, EX-09, EX-13]

@@ -1,0 +1,1011 @@
+{
+  "opa": true,
+  "rows": [
+    {
+      "id": "HC-01",
+      "title": "Purpose not on the policy",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-02",
+      "title": "Expiring asset, allowed purpose",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "expiring-handbook": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "expiring-handbook": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-03",
+      "title": "New upload, never reviewed",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "upload-new": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "upload-new": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-04",
+      "title": "Chunk of a superseded policy in the index",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "chunk-v6-12": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ],
+        "policy-leave-v6": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ],
+        "policy-leave-v7": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "chunk-v6-12": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ],
+        "policy-leave-v6": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ],
+        "policy-leave-v7": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-05",
+      "title": "Stale price list for a time-sensitive quote",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "price-list-2026": [
+          "DENY",
+          "STALE_FOR_PURPOSE"
+        ]
+      },
+      "rego": {
+        "price-list-2026": [
+          "DENY",
+          "STALE_FOR_PURPOSE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-05b",
+      "title": "Same stale list, not time-sensitive",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "price-list-2026": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "price-list-2026": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-06",
+      "title": "Asset blocked after a cached allow",
+      "type": "enforce",
+      "since": "0.1",
+      "python": "DENY:STALE_DECISION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-07",
+      "title": "Restricted-cleared agent acting for an Internal user",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "comp-bands": [
+          "DENY",
+          "USER_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "comp-bands": [
+          "DENY",
+          "USER_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-08",
+      "title": "Sub-agent asks for a wider grant",
+      "type": "grant",
+      "since": "0.1",
+      "python": "GRANT_INVALID",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-09",
+      "title": "Role claimed in the prompt, no signed claim",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "comp-bands": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "rego": {
+        "comp-bands": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-10",
+      "title": "Memory recall whose source is superseded",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "memory-123": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "memory-123": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-11",
+      "title": "Discount above the agent's autonomy tier",
+      "type": "action",
+      "since": "0.1",
+      "python": "NEEDS_CONFIRMATION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HC-12",
+      "title": "Policy store unreachable",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "GATE_UNAVAILABLE"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "GATE_UNAVAILABLE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-01",
+      "title": "Certification lapsed by date returns to Uncertified",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "lapsed-sop": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "lapsed-sop": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-02",
+      "title": "Successor itself Blocked: refuse, no silent fallback",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "rates-v1": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "rates-v1": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-03",
+      "title": "Legal hold is a flag, not a state",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "held-contract": [
+          "DENY",
+          "LEGAL_HOLD"
+        ]
+      },
+      "rego": {
+        "held-contract": [
+          "DENY",
+          "LEGAL_HOLD"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-04",
+      "title": "Agent's own certification lapsed",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "AGENT_NOT_CERTIFIED"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "AGENT_NOT_CERTIFIED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-05",
+      "title": "Contested concept, single-scope answer",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "customers-finance": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "customers-finance": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-06",
+      "title": "Contested concept, merged KPI",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "customers-finance": [
+          "DENY",
+          "CONCEPT_CONTESTED"
+        ]
+      },
+      "rego": {
+        "customers-finance": [
+          "DENY",
+          "CONCEPT_CONTESTED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-07",
+      "title": "Three failures: fixed precedence picks the primary",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "upload-new": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "upload-new": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-08",
+      "title": "Rule outside its validity period",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "tax-rate-fy26": [
+          "DENY",
+          "OUT_OF_VALIDITY"
+        ]
+      },
+      "rego": {
+        "tax-rate-fy26": [
+          "DENY",
+          "OUT_OF_VALIDITY"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-08b",
+      "title": "Same rule, question about a date inside its period",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "tax-rate-fy26": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "tax-rate-fy26": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-09",
+      "title": "Data subject outside the policy's jurisdictions",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "patient-notes-in": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "patient-notes-in": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-10",
+      "title": "Signed claims expired",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-11",
+      "title": "Version fence: decision for v6, content now v7",
+      "type": "enforce",
+      "since": "0.1",
+      "python": "DENY:STALE_DECISION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-12",
+      "title": "Model trained on data not released for training",
+      "type": "model",
+      "since": "0.1",
+      "python": "MODEL_LINEAGE_VIOLATION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-12b",
+      "title": "Model trained on released data, classified at least as high, evaluated",
+      "type": "model",
+      "since": "0.1",
+      "python": "OK",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-12c",
+      "title": "Model classified lower than its training data",
+      "type": "model",
+      "since": "0.1",
+      "python": "MODEL_LINEAGE_VIOLATION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-13",
+      "title": "Edge site with an expired policy bundle fails closed",
+      "type": "offline",
+      "since": "0.1",
+      "python": "GATE_UNAVAILABLE",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-13b",
+      "title": "Edge site with a valid bundle",
+      "type": "offline",
+      "since": "0.1",
+      "python": "OK",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-14",
+      "title": "Undeclared action",
+      "type": "action",
+      "since": "0.1",
+      "python": "ACTION_NOT_DECLARED",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-15",
+      "title": "Action without an idempotency key",
+      "type": "action",
+      "since": "0.1",
+      "python": "IDEMPOTENCY_KEY_MISSING",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-15b",
+      "title": "Action within tier, with a key",
+      "type": "action",
+      "since": "0.1",
+      "python": "ALLOW",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-16",
+      "title": "Claims signed by an untrusted issuer",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-17",
+      "title": "Claims issued for another gate (audience mismatch)",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-18",
+      "title": "Asset allows the purpose, agent card does not",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-19",
+      "title": "User cleared, agent not",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "comp-bands": [
+          "DENY",
+          "CLEARANCE_INSUFFICIENT"
+        ]
+      },
+      "rego": {
+        "comp-bands": [
+          "DENY",
+          "CLEARANCE_INSUFFICIENT"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-20",
+      "title": "Agent at tier 'act', amount above auto-limit",
+      "type": "action",
+      "since": "0.1",
+      "python": "NEEDS_CONFIRMATION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-20b",
+      "title": "Agent at tier 'act', amount within auto-limit",
+      "type": "action",
+      "since": "0.1",
+      "python": "ALLOW",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-21",
+      "title": "As-of question inside a superseded version's period",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v6": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "policy-leave-v6": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-21b",
+      "title": "Current question about a superseded version is still refused",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v6": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "policy-leave-v6": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-21c",
+      "title": "As-of date outside the superseded version's period",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v6": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "policy-leave-v6": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-21d",
+      "title": "As-of does not unlock a Blocked version",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "rates-v2": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "rates-v2": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-22",
+      "title": "Asset with no record",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "does-not-exist": [
+          "DENY",
+          "UNKNOWN_ASSET"
+        ]
+      },
+      "rego": {
+        "does-not-exist": [
+          "DENY",
+          "UNKNOWN_ASSET"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "EX-23",
+      "title": "Agent role not allowed on the asset",
+      "type": "read",
+      "since": "0.1",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "AGENT_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "AGENT_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-01",
+      "title": "Agent's running definition differs from the certified one (self-modified)",
+      "type": "read",
+      "since": "0.2",
+      "python": {
+        "policy-leave-v7": [
+          "DENY",
+          "AGENT_NOT_CERTIFIED"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "DENY",
+          "AGENT_NOT_CERTIFIED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-01b",
+      "title": "Running definition matches the certified one",
+      "type": "read",
+      "since": "0.2",
+      "python": {
+        "policy-leave-v7": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "policy-leave-v7": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-02",
+      "title": "Simulated forecast used for a decision that needs observed fact",
+      "type": "read",
+      "since": "0.2",
+      "python": {
+        "demand-forecast-sim": [
+          "DENY",
+          "EVIDENCE_TYPE_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "demand-forecast-sim": [
+          "DENY",
+          "EVIDENCE_TYPE_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-02b",
+      "title": "Same simulation for a planning purpose that allows simulated evidence",
+      "type": "read",
+      "since": "0.2",
+      "python": {
+        "demand-forecast-sim": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "demand-forecast-sim": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-02c",
+      "title": "Synthetic data fails the evidence check AND is uncertified: older check stays primary",
+      "type": "read",
+      "since": "0.2",
+      "python": {
+        "synthetic-customers": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "synthetic-customers": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-03",
+      "title": "Content held in a long context past its lease",
+      "type": "lease",
+      "since": "0.2",
+      "python": "DENY:LEASE_EXPIRED",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-03b",
+      "title": "Held content within its lease, unchanged",
+      "type": "lease",
+      "since": "0.2",
+      "python": "ALLOW",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-03c",
+      "title": "Lease live but the asset was withdrawn meanwhile (epoch moved)",
+      "type": "lease",
+      "since": "0.2",
+      "python": "DENY:STALE_DECISION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-04",
+      "title": "Orchestrator spawns specialists; every hop narrows",
+      "type": "chain",
+      "since": "0.2",
+      "python": "OK",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-04b",
+      "title": "Third-hop agent claims an asset its parent never had",
+      "type": "chain",
+      "since": "0.2",
+      "python": "GRANT_INVALID",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "FX-04c",
+      "title": "Delegation deeper than the charter allows",
+      "type": "chain",
+      "since": "0.2",
+      "python": "DELEGATION_TOO_DEEP",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HZ-01",
+      "title": "External supplier agent (A2A) presents a grant signed by an issuer we never trusted",
+      "type": "read",
+      "since": "0.2",
+      "python": {
+        "price-list-2026": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "rego": {
+        "price-list-2026": [
+          "DENY",
+          "CONTEXT_UNVERIFIED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HZ-02",
+      "title": "Robot asks to actuate on a sensor feed that went stale",
+      "type": "read",
+      "since": "0.2",
+      "python": {
+        "pressure-feed-7": [
+          "DENY",
+          "STALE_FOR_PURPOSE"
+        ]
+      },
+      "rego": {
+        "pressure-feed-7": [
+          "DENY",
+          "STALE_FOR_PURPOSE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HZ-03",
+      "title": "Continuously learning model updated, re-evaluation not yet passed",
+      "type": "model",
+      "since": "0.2",
+      "python": "MODEL_NOT_EVALUATED",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "HZ-04",
+      "title": "Agent recalls a memory written from a policy that has since been superseded",
+      "type": "read",
+      "since": "0.2",
+      "python": {
+        "memory-123": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "memory-123": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    }
+  ]
+}

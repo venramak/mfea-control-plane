@@ -1,0 +1,53 @@
+{
+  "violation_gap": {
+    "k": 355,
+    "n": 3154,
+    "estimate": 0.1126,
+    "wilson95": [
+      0.102,
+      0.1241
+    ],
+    "cluster_boot95": [
+      0.0914,
+      0.1872
+    ],
+    "clusters": 120
+  },
+  "coverage_gap": {
+    "k": 846,
+    "n": 4000,
+    "estimate": 0.2115,
+    "wilson95": [
+      0.1991,
+      0.2244
+    ],
+    "cluster_boot95": [
+      0.0836,
+      0.4994
+    ],
+    "clusters": 120
+  },
+  "incremental_gap": {
+    "k": 246,
+    "n": 2754,
+    "estimate": 0.0893,
+    "wilson95": [
+      0.0792,
+      0.1006
+    ],
+    "cluster_boot95": [
+      0.0719,
+      0.1496
+    ],
+    "clusters": 120
+  },
+  "refusals_by_primary_reason": {
+    "USER_NOT_ALLOWED": 80,
+    "NOT_READABLE_STATE": 78,
+    "STALE_FOR_PURPOSE": 70,
+    "CONCEPT_CONTESTED": 68,
+    "PURPOSE_NOT_ALLOWED": 59
+  },
+  "source": "examples/synthetic_shadow_log.jsonl",
+  "synthetic": true
+}

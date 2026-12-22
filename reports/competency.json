@@ -1,0 +1,217 @@
+{
+  "results": [
+    {
+      "cq": 1,
+      "question": "Official source for a concept, in a scope, today",
+      "rows": [
+        [
+          "active_customer",
+          "finance",
+          "a-cust-fin",
+          "Certified"
+        ]
+      ]
+    },
+    {
+      "cq": 2,
+      "question": "Meaning, unit and definition owner",
+      "rows": [
+        [
+          "net_revenue",
+          "Invoiced revenue minus returns and discounts",
+          "INR",
+          "Finance data owner"
+        ]
+      ]
+    },
+    {
+      "cq": 3,
+      "question": "Is it contested, by whom, who resolves",
+      "rows": [
+        [
+          "active_customer",
+          "o-sales",
+          "Data governance lead"
+        ]
+      ]
+    },
+    {
+      "cq": 4,
+      "question": "Trust state now and expiry",
+      "rows": [
+        [
+          "a-rev",
+          "r3",
+          "Expiring",
+          "2027-01-14"
+        ]
+      ]
+    },
+    {
+      "cq": 5,
+      "question": "Which version replaced this one, since when",
+      "rows": [
+        [
+          "a-leave",
+          "v6",
+          "v7",
+          "2026-09-01"
+        ]
+      ]
+    },
+    {
+      "cq": 6,
+      "question": "Expiring in the next 60 days, by owner",
+      "rows": [
+        [
+          "o-fin",
+          "a-rev",
+          "2027-01-14"
+        ],
+        [
+          "o-fin",
+          "a-cust-fin",
+          "2027-01-31"
+        ]
+      ]
+    },
+    {
+      "cq": 7,
+      "question": "May G read A for P for U now; if not why and who can fix",
+      "rows": [
+        [
+          "ag-hr",
+          "a-rev",
+          "answer_question",
+          "PURPOSE_NOT_ALLOWED",
+          "o-fin"
+        ]
+      ]
+    },
+    {
+      "cq": 8,
+      "question": "Agents that read superseded/Blocked sources last month, and which answers",
+      "rows": [
+        [
+          "ag-hr",
+          "a-leave",
+          "v6",
+          "ans-17"
+        ]
+      ]
+    },
+    {
+      "cq": 9,
+      "question": "What a change to a definition touches",
+      "rows": [
+        [
+          "agent",
+          "ag-fin"
+        ],
+        [
+          "agent",
+          "ag-hr"
+        ],
+        [
+          "asset",
+          "a-prompt-rev"
+        ],
+        [
+          "asset",
+          "a-rev"
+        ],
+        [
+          "semantic",
+          "a-prompt-rev"
+        ]
+      ]
+    },
+    {
+      "cq": 10,
+      "question": "Agent's purposes, tier and own certification",
+      "rows": [
+        [
+          "ag-fin",
+          "kpi_report",
+          "suggest",
+          "Certified",
+          "2027-01-31"
+        ],
+        [
+          "ag-fin",
+          "answer_question",
+          "suggest",
+          "Certified",
+          "2027-01-31"
+        ]
+      ]
+    },
+    {
+      "cq": 11,
+      "question": "Actions an agent may take on an asset, preconditions, reversibility",
+      "rows": [
+        [
+          "create_ticket",
+          "asset state in (Certified, Expiring)",
+          1,
+          "confirm",
+          "confirm"
+        ]
+      ]
+    },
+    {
+      "cq": 12,
+      "question": "Who certified, who checked, did the blind check agree",
+      "rows": [
+        [
+          "a-rev",
+          "r3",
+          "Finance data owner",
+          "Independent checker",
+          0
+        ]
+      ]
+    },
+    {
+      "cq": 13,
+      "question": "Share of agent reads existing policy would refuse (shadow + enforce)",
+      "rows": [
+        [
+          0.667,
+          6
+        ]
+      ]
+    },
+    {
+      "cq": 14,
+      "question": "Refusals in the last 30 days resolved, by whom, how fast",
+      "rows": [
+        [
+          "d4",
+          "NOT_READABLE_STATE",
+          "Sales ops owner",
+          7.0
+        ]
+      ]
+    },
+    {
+      "cq": 15,
+      "question": "Prompts and eval sets encoding a concept, and are they Certified",
+      "rows": [
+        [
+          "a-prompt-rev",
+          "prompt",
+          "net_revenue",
+          "Certified"
+        ],
+        [
+          "a-eval-cust",
+          "eval_set",
+          "active_customer",
+          "Uncertified"
+        ]
+      ]
+    }
+  ],
+  "unused_tables": []
+}

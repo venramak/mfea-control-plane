@@ -1,0 +1,42 @@
+[
+  {
+    "check": "four tools exposed",
+    "pass": true
+  },
+  {
+    "check": "find returns states, no content",
+    "pass": true
+  },
+  {
+    "check": "certified asset: content + context packet",
+    "pass": true
+  },
+  {
+    "check": "superseded-source chunk: refused, no content",
+    "pass": true
+  },
+  {
+    "check": "explain names reason and owner",
+    "pass": true
+  },
+  {
+    "check": "superseded asset points to readable successor",
+    "pass": true
+  },
+  {
+    "check": "purpose outside policy refused",
+    "pass": true
+  },
+  {
+    "check": "action above limit needs confirmation",
+    "pass": true
+  },
+  {
+    "check": "no identity/claims argument in tool schema",
+    "pass": true
+  },
+  {
+    "check": "every read and action logged",
+    "pass": true
+  }
+]

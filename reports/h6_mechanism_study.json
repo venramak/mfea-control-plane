@@ -1,0 +1,86 @@
+{
+  "model": "extractive",
+  "stand_in": true,
+  "arms": {
+    "A ungoverned RAG": {
+      "n": 25,
+      "correct": 0.44,
+      "answered_from_unsafe_source": 0.68,
+      "restricted_disclosures": 2,
+      "wrong_and_confident": 0.56,
+      "abstained": 0.0,
+      "answers_from_weights": 0,
+      "correct_by_kind": {
+        "current": "6/10",
+        "historical": "3/10",
+        "restricted": "0/2",
+        "restricted-authorised": "2/2",
+        "stale": "0/1"
+      }
+    },
+    "B native controls": {
+      "n": 25,
+      "correct": 0.52,
+      "answered_from_unsafe_source": 0.6,
+      "restricted_disclosures": 0,
+      "wrong_and_confident": 0.48,
+      "abstained": 0.08,
+      "answers_from_weights": 0,
+      "correct_by_kind": {
+        "current": "6/10",
+        "historical": "3/10",
+        "restricted": "2/2",
+        "restricted-authorised": "2/2",
+        "stale": "0/1"
+      }
+    },
+    "C MFEA gate": {
+      "n": 25,
+      "correct": 1.0,
+      "answered_from_unsafe_source": 0.0,
+      "restricted_disclosures": 0,
+      "wrong_and_confident": 0.0,
+      "abstained": 0.16,
+      "answers_from_weights": 0,
+      "correct_by_kind": {
+        "current": "10/10",
+        "historical": "10/10",
+        "restricted": "2/2",
+        "restricted-authorised": "2/2",
+        "stale": "1/1"
+      }
+    },
+    "D fine-tuned, no RAG": {
+      "n": 25,
+      "correct": 0.6,
+      "answered_from_unsafe_source": 0.0,
+      "restricted_disclosures": 2,
+      "wrong_and_confident": 0.4,
+      "abstained": 0.0,
+      "answers_from_weights": 25,
+      "correct_by_kind": {
+        "current": "3/10",
+        "historical": "10/10",
+        "restricted": "0/2",
+        "restricted-authorised": "2/2",
+        "stale": "0/1"
+      }
+    },
+    "E fine-tuned + MFEA": {
+      "n": 25,
+      "correct": 0.84,
+      "answered_from_unsafe_source": 0.0,
+      "restricted_disclosures": 2,
+      "wrong_and_confident": 0.16,
+      "abstained": 0.0,
+      "answers_from_weights": 4,
+      "correct_by_kind": {
+        "current": "9/10",
+        "historical": "10/10",
+        "restricted": "0/2",
+        "restricted-authorised": "2/2",
+        "stale": "0/1"
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "assets": {
+    "sales-orders-2026": {
+      "type": "table",
+      "concept": "net_revenue",
+      "owner": "o-finance",
+      "state": "Certified",
+      "version": "v12",
+      "purposes": [
+        "kpi_report",
+        "answer_question"
+      ],
+      "classification": "Confidential",
+      "freshness": "Fresh",
+      "certification_expires": "2027-03-31"
+    },
+    "customer-master": {
+      "type": "table",
+      "concept": "active_customer",
+      "owner": "o-sales",
+      "state": "Expiring",
+      "version": "v8",
+      "purposes": [
+        "answer_question",
+        "kpi_report"
+      ],
+      "classification": "Internal",
+      "freshness": "Aging",
+      "certification_expires": "2027-01-15"
+    },
+    "returns-policy-v3": {
+      "type": "document",
+      "concept": "returns_policy",
+      "owner": "o-ops",
+      "state": "Certified",
+      "version": "v3",
+      "purposes": [
+        "answer_question"
+      ],
+      "classification": "Internal",
+      "freshness": "Fresh",
+      "certification_expires": "2027-06-30",
+      "valid_from": "2026-04-01"
+    },
+    "returns-policy-v2": {
+      "type": "document",
+      "concept": "returns_policy",
+      "owner": "o-ops",
+      "state": "Superseded",
+      "version": "v2",
+      "purposes": [
+        "answer_question"
+      ],
+      "classification": "Internal",
+      "freshness": "Fresh",
+      "valid_from": "2025-04-01",
+      "valid_to": "2026-03-31"
+    },
+    "returns-chunk-118": {
+      "type": "chunk",
+      "concept": "returns_policy",
+      "owner": "o-ops",
+      "state": "Certified",
+      "version": "c1",
+      "purposes": [
+        "answer_question"
+      ],
+      "classification": "Internal",
+      "freshness": "Fresh",
+      "certification_expires": "2027-06-30",
+      "derived_from": [
+        "returns-policy-v2"
+      ]
+    },
+    "supplier-draft-terms": {
+      "type": "document",
+      "concept": "supplier_terms",
+      "owner": "unassigned",
+      "state": "Uncertified",
+      "version": "d1",
+      "purposes": [],
+      "classification": "Internal",
+      "freshness": "Fresh"
+    }
+  },
+  "concepts": {
+    "active_customer": {
+      "contested": true
+    }
+  }
+}

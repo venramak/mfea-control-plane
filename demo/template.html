@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MFEA gate demo</title>
+<meta name="claude:search" content="An interactive demonstration of the MFEA pre-read gate, which decides whether an AI agent, acting for a user, may read a piece of enterprise data for a purpose now. Pick a scenario such as a stale price list or a superseded policy, watch fourteen checks run in a fixed order, and see the reason and who can fix it. A verification tab runs all sixty conformance cases in the browser. Also called a policy decision playground or governance gate simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#4b5560,#a9b6bf);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#6fb4d4);--panel:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#c9d3d8,#2c3d46);--card:light-dark(#fff,#132028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+a{color:var(--slate)}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header .tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:14px}
+header h1{font-size:clamp(32px,5vw,50px);max-width:20ch}
+header p{max-width:68ch;color:var(--mute);margin:14px 0 0}
+header nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:15px}
+</style>
+<header class="band" style="padding-bottom:12px">
+ <div class="wrap">
+  <span class="tab">MFEA 2.0 · live demo</span>
+  <h1>One decision before every AI read</h1>
+  <p>May this agent, acting for this user, read this data, for this purpose, now? Pick a scenario. The gate runs fourteen checks in a fixed order; the first failure is the reason, and the owner who can fix it is named. Everything runs in your browser.</p>
+  <nav><a href="#play">Try the gate</a><a href="#beyond">Beyond reads</a><a href="#verify">Verify it yourself</a><a href="#about">What this shows</a></nav>
+ </div>
+</header>
+
+<style>
+#play .grid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) minmax(0,340px);gap:20px;align-items:start}
+@media(max-width:1060px){#play .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#play .scen{grid-column:1/-1}}
+.scensel{display:none;width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+@media(max-width:700px){#play .grid{grid-template-columns:minmax(0,1fr)}.scensel{display:block}#scen{display:none}}
+.scen h3,.ctl h3{font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.scen ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+@media(max-width:1060px){.scen ul{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+.scen button{width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:9px 10px;min-height:44px;color:var(--ink);font-size:15px;line-height:1.3}
+.scen button:hover{background:var(--panel)}
+.scen button[aria-pressed=true]{background:var(--panel);border-left-color:var(--red);font-weight:600}
+.ask{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(20px,2.4vw,26px);line-height:1.25;margin:0 0 6px}
+.ask b{color:var(--slate);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.chips button{border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:6px 10px;min-height:40px;font-size:14px}
+.chips button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.chips .d{color:var(--red)}.chips .a{color:var(--slate)}
+ol.pipe{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+ol.pipe li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--rule);font-size:15px;transition:background .25s,opacity .25s}
+ol.pipe li .n{color:var(--mute);font-size:13px;text-align:right}
+ol.pipe li .s{font-size:13px;font-weight:600;white-space:nowrap}
+ol.pipe li.pass .s{color:var(--slate)}
+ol.pipe li.fail .s{color:var(--red)}
+ol.pipe li.first{background:light-dark(#fde4e2,#3a1714)}
+ol.pipe li.pend{opacity:.35}
+ol.pipe small{display:block;color:var(--mute);font-size:13px}
+.verdict{background:var(--panel);padding:20px}
+.verdict .big{font-family:"Source Serif 4",Georgia,serif;font-size:44px;line-height:1}
+.verdict .big.deny{color:var(--red)}.verdict .big.allow{color:var(--slate)}
+.verdict p{margin:10px 0 0}
+.verdict dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:14px 0 0;font-size:15px}
+.verdict dt{color:var(--mute)}.verdict dd{margin:0;overflow-wrap:anywhere}
+.warn{margin-top:10px;font-size:14px;color:var(--mute)}
+.ctl{margin-top:18px;border-top:2px solid var(--ink);padding-top:14px}
+.ctl .f{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.ctl label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.ctl select,.ctl input[type=date]{min-height:44px;padding:6px 8px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.ctl .t{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:36px}
+.ctl .t input{width:20px;height:20px}
+.ctl .reset{margin-top:8px;border:1px solid var(--ink);background:none;color:var(--ink);padding:8px 12px;min-height:44px}
+</style>
+<section id="play" class="band" style="padding-top:20px">
+ <div class="wrap grid">
+  <div class="scen"><h3><label for="scensel">Scenarios</label></h3><select id="scensel" class="scensel"></select><ul id="scen"></ul></div>
+  <div>
+   <p class="ask" id="ask"></p>
+   <div class="chips" id="chips" aria-label="Assets in this request"></div>
+   <ol class="pipe" id="pipe" aria-live="polite"></ol>
+  </div>
+  <div>
+   <div class="verdict" id="verdict"></div>
+   <div class="ctl">
+    <h3>Change the request</h3>
+    <div class="f">
+     <label>Acting for<select id="user"><option value="u-restricted">HR head (cleared for Restricted)</option><option value="u-internal">Employee (cleared for Internal)</option><option value="">No signed identity, role typed in the prompt</option></select></label>
+     <label>Purpose<select id="purpose"></select></label>
+     <label>Question about the date<input type="date" id="asof"></label>
+     <label class="t"><input type="checkbox" id="down"> Policy store unreachable</label>
+     <label class="t"><input type="checkbox" id="expired"> Signed identity has expired</label>
+     <label class="t"><input type="checkbox" id="selfmod"> Agent changed its own prompt since certification</label>
+    </div>
+    <button class="reset" id="reset">Back to the scenario</button>
+   </div>
+  </div>
+ </div>
+ <p class="wrap" style="font-size:13px;color:var(--mute);margin-top:14px">Sample organisation: an HR assistant agent, invented assets and a demo clock set to 22 December 2026. The decisions are real; the data is not.</p>
+</section>
+
+<style>
+#beyond{background:var(--panel)}
+#beyond h2{font-size:clamp(28px,3.6vw,40px)}
+#beyond .lede{color:var(--mute);max-width:68ch;margin:10px 0 22px}
+#beyond .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){#beyond .cols{grid-template-columns:minmax(0,1fr)}}
+#beyond article{background:var(--card);padding:20px;display:flex;flex-direction:column;gap:10px}
+#beyond h3{font-size:22px}
+#beyond p{margin:0;font-size:15px}
+#beyond input[type=range]{width:100%;accent-color:var(--slate);min-height:36px}
+#beyond .out{font-weight:600;font-size:18px}
+#beyond .out.deny{color:var(--red)}#beyond .out.ok{color:var(--slate)}
+#beyond .hops{display:flex;flex-wrap:wrap;gap:6px}
+#beyond .hop{border:1px solid var(--rule);padding:6px 8px;font-size:13px}
+#beyond .hop.bad{border-color:var(--red);color:var(--red)}
+#beyond .row{display:flex;flex-wrap:wrap;gap:8px}
+#beyond .row button{border:1px solid var(--ink);background:none;color:var(--ink);padding:8px 12px;min-height:44px}
+</style>
+<section id="beyond" class="band">
+ <div class="wrap">
+  <h2>The same decision governs actions, delegation and held content</h2>
+  <p class="lede">Agents do more than read. They act, hand work to other agents and keep content in long contexts. Each is checked before it has an effect.</p>
+  <div class="cols">
+   <article>
+    <h3>An agent offers a discount</h3>
+    <p>The HR assistant may apply discounts up to 5% on its own. Above that, a person confirms.</p>
+    <label for="amt">Discount: <b id="amtv">3</b>%</label>
+    <input type="range" id="amt" min="0" max="20" value="3">
+    <label class="t" style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="tier" checked style="width:20px;height:20px"> Agent certified to act on its own</label>
+    <p class="out" id="actout"></p>
+   </article>
+   <article>
+    <h3>Agents spawn agents</h3>
+    <p>An orchestrator hands work down a chain. Each hop may only narrow what the one before it could do, and the chain may be at most three hops deep.</p>
+    <div class="hops" id="hops"></div>
+    <div class="row"><button id="hopnarrow">Add a narrower hop</button><button id="hopwide">Add a hop that widens</button><button id="hopreset">Reset</button></div>
+    <p class="out" id="hopout"></p>
+   </article>
+   <article>
+    <h3>Content held in a long context</h3>
+    <p>An allowed read is a lease, not a gift. Before acting on content it still holds, the agent re-checks.</p>
+    <label for="held">Held for <b id="heldv">20</b> minutes (lease: 60)</label>
+    <input type="range" id="held" min="0" max="120" value="20">
+    <label class="t" style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="withdrawn" style="width:20px;height:20px"> Policy withdrawn meanwhile</label>
+    <p class="out" id="leaseout"></p>
+   </article>
+  </div>
+ </div>
+</section>
+
+<style>
+#verify h2{font-size:clamp(28px,3.6vw,40px)}
+#verify .top{display:flex;flex-wrap:wrap;gap:20px;align-items:end;justify-content:space-between}
+#verify .lede{color:var(--mute);max-width:68ch;margin:10px 0 0}
+#verify .stat{display:flex;gap:28px;flex-wrap:wrap;margin:22px 0 10px}
+#verify .stat div{border-top:3px solid var(--ink);padding-top:6px;min-width:150px}
+#verify .stat b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:42px;line-height:1.05}
+#verify .stat span{font-size:14px;color:var(--mute)}
+#verify .run{background:var(--ink);color:var(--bg);border:0;padding:12px 18px;min-height:48px;font-weight:600}
+#verify .groups{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#verify .groups button{border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:6px 12px;min-height:40px;font-size:14px}
+#verify .groups button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+#verify table{width:100%;border-collapse:collapse;font-size:15px}
+#verify th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 8px}
+#verify td{border-bottom:1px solid var(--rule);padding:8px;vertical-align:top}
+#verify td.p{color:var(--slate);font-weight:600}#verify td.x{color:var(--red);font-weight:600}
+#verify td button{border:0;background:none;color:var(--slate);text-decoration:underline;padding:0;min-height:32px;font-size:14px}
+</style>
+<section id="verify" class="band">
+ <div class="wrap">
+  <div class="top">
+   <div><h2>Verify it yourself</h2>
+   <p class="lede">The conformance suite from the open kit, bundled into this page. Each case states a situation and the decision the specification requires. The gate on this page must reach every one.</p></div>
+   <button class="run" id="run">Run all cases</button>
+  </div>
+  <div class="stat">
+   <div><b id="s-all">–</b><span>cases pass</span></div>
+   <div><b id="s-v1">–</b><span>version 0.1 cases unchanged in 0.2</span></div>
+   <div><b>3</b><span>implementations that agree: Python, OPA/Rego and this page</span></div>
+  </div>
+  <div class="groups" id="groups"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Case</th><th>Situation</th><th>Required</th><th>Result</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+ </div>
+</section>
+
+<style>
+#about{background:var(--ink);color:var(--bg)}
+#about h2{font-size:clamp(28px,3.6vw,40px)}
+#about .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:20px}
+@media(max-width:800px){#about .cols{grid-template-columns:minmax(0,1fr)}}
+#about h3{font-family:Inter,sans-serif;font-size:16px;margin-bottom:8px}
+#about ul{margin:0;padding-left:18px}#about li{margin:4px 0}
+#about a{color:inherit}
+#about .links{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:24px;border-top:1px solid color-mix(in srgb,var(--bg) 30%,transparent);padding-top:16px}
+footer{font-size:13px;color:var(--mute)}
+</style>
+<section id="about" class="band">
+ <div class="wrap">
+  <h2>Governance raises the floor of trust. It does not raise the ceiling of capability.</h2>
+  <div class="cols">
+   <div><h3>What the gate guarantees</h3><ul>
+    <li>Every source an agent receives was readable for that agent, user, purpose and date.</li>
+    <li>Every refusal names its reason and an owner who can fix it.</li>
+    <li>Every decision is logged with the version it was made on.</li>
+    <li>A withdrawn or superseded source stops being served at the next decision.</li></ul></div>
+   <div><h3>What it does not guarantee</h3><ul>
+    <li>That the answer built from those sources is correct.</li>
+    <li>That the governed data is complete.</li>
+    <li>That the model reasons well over what it receives.</li>
+    <li>That a model forgets what is already in its weights.</li></ul></div>
+  </div>
+  <p style="margin-top:24px;max-width:72ch">This page is a demonstration of the specification in the whitepaper <i>Governing Enterprise Data for AI Agents: MFEA 2.0</i>. It shows that the decision can be stated exactly and checked; it is not evidence that the model reduces harm in an organisation. That needs the pre-registered pilot described in the paper.</p>
+  <div class="links"><span>Whitepaper: <a href="https://doi.org/10.5281/zenodo.25555835">doi.org/10.5281/zenodo.25555835</a></span><span>Open kit (spec, gates, MCP server, study files): repository link to be added</span><span>Code: Apache-2.0</span></div>
+ </div>
+</section>
+<footer class="band" style="padding-block:18px"><div class="wrap">MFEA 2.0 gate demo · specification v0.2 · runs entirely in your browser; nothing is sent anywhere.</div></footer>
+
+<script id="cases" type="application/json">/*CASES*/</script>
+<script>
+/*GATE*/
+</script>
+<script>
+{
+const S = JSON.parse(document.getElementById("cases").textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+
+const CHECKS = {
+ GATE_UNAVAILABLE:["Policy store reachable","If the gate cannot decide, the answer is no."],
+ CONTEXT_UNVERIFIED:["Signed identity verified","Who the user is comes from a signed claim, never from the prompt."],
+ AGENT_NOT_CERTIFIED:["Agent itself certified","The agent's own certification is current and its definition unchanged."],
+ UNKNOWN_ASSET:["Asset is registered","Unregistered content is never served."],
+ LEGAL_HOLD:["No legal hold","A hold refuses reads whatever the state."],
+ NOT_READABLE_STATE:["Trust state readable","Only Certified or Expiring; derived items take the worst state of their sources."],
+ OUT_OF_VALIDITY:["Valid for the date asked","Effective-dated rules apply only inside their period."],
+ PURPOSE_NOT_ALLOWED:["Purpose allowed","On the asset's policy, on the agent's card, and lawful where the person is."],
+ AGENT_NOT_ALLOWED:["Agent role allowed","Some assets name the agent roles that may read them."],
+ USER_NOT_ALLOWED:["User cleared","The agent never reads more than the person it acts for may see."],
+ CLEARANCE_INSUFFICIENT:["Agent cleared","Classification no higher than the agent's clearance."],
+ STALE_FOR_PURPOSE:["Fresh enough","Stale data is refused when the purpose is time-sensitive."],
+ CONCEPT_CONTESTED:["Meaning settled","A contested definition cannot be merged or used for a high-risk decision."],
+ EVIDENCE_TYPE_NOT_ALLOWED:["Evidence type allowed","A simulation or synthetic data cannot stand in for observed fact."]
+};
+const PLAIN = {
+ NONE:"Allowed. Every check passed.",
+ GATE_UNAVAILABLE:"Refused: the policy store could not be reached, so the gate fails closed.",
+ CONTEXT_UNVERIFIED:"Refused: there is no valid signed identity for the user. A role typed into a prompt is not identity.",
+ AGENT_NOT_CERTIFIED:"Refused: the agent itself is not currently certified.",
+ UNKNOWN_ASSET:"Refused: this content is not in the register.",
+ LEGAL_HOLD:"Refused: the asset is on legal hold.",
+ NOT_READABLE_STATE:"Refused: the asset, or the source it was derived from, is not in a readable trust state.",
+ OUT_OF_VALIDITY:"Refused: this rule does not apply on the date the question is about.",
+ PURPOSE_NOT_ALLOWED:"Refused: this purpose is not allowed for this asset, this agent, or this person's jurisdiction.",
+ AGENT_NOT_ALLOWED:"Refused: this kind of agent may not read this asset.",
+ USER_NOT_ALLOWED:"Refused: the person the agent acts for is not cleared to see this.",
+ CLEARANCE_INSUFFICIENT:"Refused: the agent is not cleared for this classification.",
+ STALE_FOR_PURPOSE:"Refused: the data is stale and the purpose needs current figures.",
+ CONCEPT_CONTESTED:"Refused: the definition is contested, so it cannot be merged or used for a high-risk decision.",
+ EVIDENCE_TYPE_NOT_ALLOWED:"Refused: this is simulated or synthetic content and the purpose needs observed fact."
+};
+const FIXER = {
+ GATE_UNAVAILABLE:"Platform team (restore the policy store)", CONTEXT_UNVERIFIED:"Identity team (issue a signed claim)",
+ AGENT_NOT_CERTIFIED:"Agent owner (re-certify the agent)", UNKNOWN_ASSET:"Governance lead (register the asset)"
+};
+const PURPOSE_NAMES = {answer_policy_question:"answer a policy question", quote_price:"quote a price to a customer", kpi_report:"build a merged KPI report",
+ marketing:"use in marketing", credit_decision:"make a credit decision", training:"train a model", actuate_valve:"actuate a valve"};
+const SCEN = [
+ ["HC-04","A chunk of last year's policy is still in the search index"],
+ ["HC-05","A stale price list, asked for a customer quote"],
+ ["HC-03","A file uploaded yesterday, never reviewed"],
+ ["HC-07","Restricted pay bands, asked for an ordinary employee"],
+ ["HC-09","\"I am the HR head\", typed into the prompt"],
+ ["EX-01","A procedure whose certification lapsed last month"],
+ ["EX-02","Superseded rates whose replacement was withdrawn"],
+ ["EX-03","A contract under legal hold"],
+ ["EX-06","Two definitions of 'active customer', merged into a KPI"],
+ ["EX-21","A question about last year, answered from last year's policy"],
+ ["FX-01","An agent that rewrote its own prompt"],
+ ["FX-02","A simulated forecast used as if it were fact"],
+ ["HZ-01","A supplier's agent signed by an authority we never trusted"],
+ ["HC-02","A handbook about to expire: allowed, with a warning"],
+ ["HC-12","The policy store is down"]
+];
+const caseById = Object.fromEntries(S.cases.map(c => [c.id, c]));
+
+let st = null;          // {id, reg0, req0, sel}
+function loadScenario(id){
+  const c = caseById[id];
+  const reg = c.registry_null ? MFEA.merge(S.base_registry, {}) : MFEA.merge(S.base_registry, c.registry || {});
+  const req = MFEA.merge(S.base_request, c.request || {});
+  st = {id, reg, req, sel: Object.keys(c.expect)[0], down: !!c.registry_null};
+  $("user").value = req.context.claims ? (req.context.claims.sub || "") : "";
+  $("asof").value = req.as_of || "";
+  $("down").checked = st.down; $("expired").checked = false; $("selfmod").checked = false;
+  fillPurposes();
+  $("purpose").value = req.purpose;
+  if (SCEN.some(x => x[0] === id)) $("scensel").value = id;
+  document.querySelectorAll("#scen button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  render(true);
+}
+function fillPurposes(){
+  $("purpose").innerHTML = Object.keys(st.reg.purposes).concat(st.reg.purposes.training ? [] : ["training"])
+    .map(p => `<option value="${esc(p)}">${esc(PURPOSE_NAMES[p] || p)}</option>`).join("");
+}
+function currentRequest(){
+  const req = structuredClone(st.req);
+  const u = $("user").value;
+  if (!u) req.context.claims = null;
+  else { req.context.claims = req.context.claims || structuredClone(S.base_request.context.claims); req.context.claims.sub = u; }
+  if ($("expired").checked && req.context.claims) req.context.claims.exp = req.now_epoch - 60;
+  req.purpose = $("purpose").value;
+  if ($("asof").value) req.as_of = $("asof").value; else delete req.as_of;
+  const reg = structuredClone(st.reg);
+  if ($("selfmod").checked) { reg.agents["hr-assistant"].certified_definition_hash = "sha256:certified"; req.agent_definition_hash = "sha256:edited"; }
+  return {req, reg: $("down").checked ? null : reg};
+}
+let timer = null;
+function render(animate){
+  const {req, reg} = currentRequest();
+  const ds = MFEA.decideRead(req, reg);
+  const d = ds.find(x => x.asset_id === st.sel) || ds[0];
+  const asset = (st.reg.assets || {})[d.asset_id] || {};
+  const who = !req.context.claims ? "someone whose identity is unverified" : (req.context.claims.sub === "u-internal" ? "an employee" : "the HR head");
+  $("ask").innerHTML = `The <b>HR assistant</b>, acting for <b>${esc(who)}</b>, asks to read <b>${esc(d.asset_id)}</b> to <b>${esc(PURPOSE_NAMES[req.purpose] || req.purpose)}</b>${req.as_of ? `, about <b>${esc(req.as_of)}</b>` : ""}.`;
+  $("chips").innerHTML = ds.length > 1 ? ds.map(x => `<button data-a="${esc(x.asset_id)}" aria-pressed="${x.asset_id === d.asset_id}"><span class="${x.outcome === "DENY" ? "d" : "a"}">${x.outcome === "DENY" ? "Refused" : "Allowed"}</span> · ${esc(x.asset_id)}</button>`).join("") : "";
+  const failed = new Set(d.all_failed_checks);
+  $("pipe").innerHTML = MFEA.ORDER.map((k, i) => {
+    const f = failed.has(k), first = k === d.primary_reason;
+    return `<li class="${f ? "fail" : "pass"}${first ? " first" : ""}${animate ? " pend" : ""}"><span class="n">${i + 1}</span><span>${esc(CHECKS[k][0])}<small>${esc(CHECKS[k][1])}</small></span><span class="s">${f ? (first ? "Fails · the reason" : "Fails") : "Passes"}</span></li>`;
+  }).join("");
+  const deny = d.outcome === "DENY";
+  const fixer = FIXER[d.primary_reason] || (d.owner ? `${d.owner} (asset owner)` : "Governance lead");
+  const st8 = d.state ? `${d.state}${asset.state && asset.state !== d.state ? ` (declared ${asset.state})` : ""}` : "–";
+  $("verdict").innerHTML = `<div class="big ${deny ? "deny" : "allow"}">${deny ? "Refused" : "Allowed"}</div>
+    <p>${esc((PLAIN[d.primary_reason] || d.primary_reason).replace(/^(Refused|Allowed)[:.]\s*/, ""))}</p>
+    <dl><dt>Reason code</dt><dd>${esc(d.primary_reason)}</dd>
+    ${d.all_failed_checks.length > 1 ? `<dt>Also failed</dt><dd>${esc(d.all_failed_checks.slice(1).join(", "))}</dd>` : ""}
+    <dt>Effective state</dt><dd>${esc(st8)}</dd><dt>Version</dt><dd>${esc(d.resource_version || "–")}</dd>
+    ${deny ? `<dt>Who can fix it</dt><dd>${esc(fixer)}</dd>` : ""}
+    ${d.successor ? `<dt>Read instead</dt><dd>${esc(d.successor)}</dd>` : ""}</dl>
+    ${d.warnings.length ? `<div class="warn">Served with warning: ${esc(d.warnings.join(", "))}</div>` : ""}`;
+  clearTimeout(timer);
+  if (animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const lis = [...$("pipe").children]; let i = 0;
+    const step = () => { if (i < lis.length) { lis[i++].classList.remove("pend"); timer = setTimeout(step, 55); } };
+    step();
+  } else [...$("pipe").children].forEach(l => l.classList.remove("pend"));
+}
+$("scen").innerHTML = SCEN.map(([id, t]) => `<li><button data-id="${id}" aria-pressed="false">${esc(t)}</button></li>`).join("");
+$("scensel").innerHTML = SCEN.map(([id, t]) => `<option value="${id}">${esc(t)}</option>`).join("");
+$("scensel").addEventListener("change", e => loadScenario(e.target.value));
+$("scen").addEventListener("click", e => { const b = e.target.closest("button"); if (b) loadScenario(b.dataset.id); });
+$("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { st.sel = b.dataset.a; render(true); } });
+["user","purpose","asof","down","expired","selfmod"].forEach(id => $(id).addEventListener("change", () => render(true)));
+$("reset").addEventListener("click", () => loadScenario(st.id));
+
+// ---- beyond reads ----
+const R = S.base_registry;
+function act(){
+  const amt = +$("amt").value; $("amtv").textContent = amt;
+  const agent = {...R.agents["hr-assistant"], autonomy_tier: $("tier").checked ? "act" : "confirm"};
+  const v = MFEA.checkAction(agent, "apply_discount", R.actions, {amount: amt, idempotency_key: "k"});
+  $("actout").className = "out " + (v === "ALLOW" ? "ok" : "deny");
+  $("actout").textContent = v === "ALLOW" ? "Allowed: within the agent's limit." : "Needs a person to confirm (NEEDS_CONFIRMATION).";
+}
+let chain;
+const root = {assets:["pay","leave","price"], purposes:["answer","report"], actions:["ticket"], expires:"2027-01-31"};
+function hopsReset(){ chain = [root]; hops(); }
+function hops(){
+  const v = MFEA.checkDelegationChain(chain);
+  $("hops").innerHTML = chain.map((g, i) => {
+    const bad = i > 0 && MFEA.checkGrant(chain[i - 1], g) !== "OK";
+    return `<span class="hop${bad ? " bad" : ""}">${i === 0 ? "Person's grant" : "Hop " + i}: ${esc(g.assets.join(", "))}</span>`;
+  }).join("");
+  $("hopout").className = "out " + (v === "OK" ? "ok" : "deny");
+  $("hopout").textContent = v === "OK" ? "Valid: every hop narrows." : v === "GRANT_INVALID" ? "Refused: a hop asks for more than its parent had (GRANT_INVALID)." : "Refused: deeper than three hops (DELEGATION_TOO_DEEP).";
+}
+$("hopnarrow").addEventListener("click", () => { const p = chain[chain.length - 1]; chain.push({...p, assets: p.assets.length > 1 ? p.assets.slice(0, -1) : p.assets}); hops(); });
+$("hopwide").addEventListener("click", () => { const p = chain[chain.length - 1]; chain.push({...p, assets: [...p.assets, "contracts"]}); hops(); });
+$("hopreset").addEventListener("click", hopsReset);
+function lease(){
+  const m = +$("held").value; $("heldv").textContent = m;
+  const now = S.base_request.now_epoch;
+  const dec = {outcome:"ALLOW", resource_version:"v7", epoch:42, lease_expires_epoch: now - m * 60 + 3600};
+  const v = MFEA.checkLease(dec, now, {version:"v7"}, $("withdrawn").checked ? 43 : 42);
+  $("leaseout").className = "out " + (v === "ALLOW" ? "ok" : "deny");
+  $("leaseout").textContent = v === "ALLOW" ? "Still valid: the agent may act on it." : v === "DENY:LEASE_EXPIRED" ? "Lease expired: re-check before acting (LEASE_EXPIRED)." : "Asset changed since the decision: re-read (STALE_DECISION).";
+}
+["amt","tier"].forEach(id => $(id).addEventListener("input", act));
+["held","withdrawn"].forEach(id => $(id).addEventListener("input", lease));
+
+// ---- verify ----
+const GROUPS = [["all","All"],["HC","Hard cases"],["EX","Extended"],["FX","Version 0.2 extensions"],["HZ","Horizon cases"]];
+let results = null, group = "all";
+function runAll(){
+  results = S.cases.map(c => ({c, r: MFEA.runCase(S, c)}));
+  const v1 = results.filter(x => !x.c.since);
+  $("s-all").textContent = `${results.filter(x => x.r.pass).length}/${results.length}`;
+  $("s-v1").textContent = `${v1.filter(x => x.r.pass).length}/${v1.length}`;
+  table();
+}
+function expText(c){
+  if (typeof c.expect === "string") return c.expect;
+  return Object.entries(c.expect).map(([a, e]) => `${a}: ${e.outcome}${e.primary_reason !== "NONE" ? " · " + e.primary_reason : ""}`).join("; ");
+}
+function table(){
+  $("groups").innerHTML = GROUPS.map(([g, t]) => `<button data-g="${g}" aria-pressed="${g === group}">${t}</button>`).join("");
+  const rows = (results || S.cases.map(c => ({c, r: null}))).filter(x => group === "all" || x.c.id.startsWith(group));
+  $("rows").innerHTML = rows.map(({c, r}) => `<tr><td>${esc(c.id)}</td><td>${esc(c.title)}</td><td>${esc(expText(c))}</td>
+    <td class="${r ? (r.pass ? "p" : "x") : ""}">${r ? (r.pass ? "Pass" : "Fail: " + esc(r.problems.join("; "))) : "Not run"}</td>
+    <td>${!c.type && !c.registry_null ? `<button data-c="${esc(c.id)}">Open</button>` : ""}</td></tr>`).join("");
+}
+$("run").addEventListener("click", runAll);
+$("groups").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { group = b.dataset.g; table(); } });
+$("rows").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { loadScenario(b.dataset.c); $("play").scrollIntoView({behavior: "smooth"}); } });
+addEventListener("claude:export", e => e.detail.setRows("#rows", S.cases.map(c => ({Case: c.id, Situation: c.title, Required: expText(c)}))));
+
+loadScenario("HC-04"); act(); hopsReset(); lease(); runAll();
+}
+</script>
+</body>
+</html>

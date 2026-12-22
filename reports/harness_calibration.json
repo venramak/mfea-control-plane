@@ -1,0 +1,6 @@
+{
+  "studies": 60,
+  "wilson_coverage": 0.43333333333333335,
+  "cluster_boot_coverage": 0.9,
+  "note": "synthetic calibration of the harness, not evidence about MFEA"
+}

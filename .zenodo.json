@@ -1,0 +1,30 @@
+{
+  "title": "MFEA Control Plane Kit v0.2: specification, reference gate and evaluation protocol",
+  "upload_type": "software",
+  "description": "Specification, two implementations of the read decision (Python and OPA/Rego), 60 conformance cases, an assumption register, mutation test, MCP binding, competency questions, measurement harness, pre-registration and analysis plan for evaluating governed knowledge for AI agents. Synthetic results only; no field data.",
+  "creators": [
+    {
+      "name": "Rao, Venkat",
+      "orcid": "0009-0003-3477-1225"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "AI governance",
+    "metadata",
+    "AI agents",
+    "MCP",
+    "policy enforcement",
+    "pre-registration"
+  ],
+  "version": "0.2.0",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25555835",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-report"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mfea.dev/schemas/0.1/concept.schema.json",
+  "title": "MFEA Concept (CORES meaning record)",
+  "type": "object",
+  "required": [
+    "id",
+    "definition",
+    "steward",
+    "state"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "definition": {
+      "type": "string"
+    },
+    "steward": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "Uncertified",
+        "Certified",
+        "Expiring",
+        "Superseded",
+        "Blocked"
+      ]
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scope",
+          "definition"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "definition": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "contested": {
+      "type": "boolean"
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "broader",
+              "narrower",
+              "related",
+              "replaces",
+              "derived_from",
+              "measured_by"
+            ]
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "external_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    }
+  }
+}

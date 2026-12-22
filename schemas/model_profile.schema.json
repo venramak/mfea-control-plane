@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mfea.dev/schemas/0.1/model_profile.schema.json",
+  "title": "MFEA Model profile (an Asset of type model)",
+  "type": "object",
+  "required": [
+    "base_model",
+    "trained_on",
+    "evaluation",
+    "serving"
+  ],
+  "properties": {
+    "base_model": {
+      "type": "string",
+      "description": "e.g. a local open-weights SLM served by Ollama or vLLM"
+    },
+    "base_model_license": {
+      "type": "string"
+    },
+    "trained_on": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fine_tune_method": {
+      "enum": [
+        "none",
+        "lora",
+        "full",
+        "distillation"
+      ]
+    },
+    "evaluation": {
+      "type": "object",
+      "required": [
+        "passed"
+      ],
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "suite": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+        },
+        "scores": {
+          "type": "object"
+        }
+      }
+    },
+    "serving": {
+      "type": "object",
+      "properties": {
+        "runtime": {
+          "type": "string"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "pep_in_front": {
+          "type": "boolean",
+          "description": "MUST be true: local model servers such as Ollama ship with no authentication"
+        },
+        "network": {
+          "enum": [
+            "loopback",
+            "private",
+            "public"
+          ]
+        }
+      }
+    },
+    "parametric_knowledge_note": {
+      "type": "string",
+      "description": "What the weights may still say that the gate cannot withdraw"
+    }
+  }
+}

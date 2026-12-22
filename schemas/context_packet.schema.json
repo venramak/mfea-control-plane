@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mfea.dev/schemas/0.1/context_packet.schema.json",
+  "title": "MFEA context packet (what an agent receives with governed content)",
+  "type": "object",
+  "required": [
+    "asset_id",
+    "resource_version",
+    "concept",
+    "state",
+    "decision_id"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string"
+    },
+    "resource_version": {
+      "type": "string"
+    },
+    "concept": {
+      "type": "string"
+    },
+    "definition_in_scope": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "Uncertified",
+        "Certified",
+        "Expiring",
+        "Superseded",
+        "Blocked"
+      ]
+    },
+    "freshness": {
+      "enum": [
+        "Fresh",
+        "Aging",
+        "Stale"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "owner": {
+      "type": "string"
+    },
+    "decision_id": {
+      "type": "string"
+    },
+    "allowed_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content": {
+      "type": "string"
+    },
+    "citation": {
+      "type": "string"
+    }
+  }
+}

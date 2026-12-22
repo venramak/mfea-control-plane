@@ -1,0 +1,4 @@
+mcp>=2.3
+jsonschema>=4.22
+pyyaml>=6.0
+# OPA 1.x binary on PATH (or --opa PATH) for the second implementation: https://www.openpolicyagent.org/docs/

@@ -1,0 +1,249 @@
+[
+  {
+    "mutant": "M01 Expiring not readable",
+    "killed": true,
+    "killed_by": [
+      "HC-02"
+    ]
+  },
+  {
+    "mutant": "M02 Lapse goes to Blocked",
+    "killed": true,
+    "killed_by": [
+      "EX-01"
+    ]
+  },
+  {
+    "mutant": "M03 Lineage ignored",
+    "killed": true,
+    "killed_by": [
+      "HC-04",
+      "HC-10",
+      "HZ-04"
+    ]
+  },
+  {
+    "mutant": "M04 Context check skipped",
+    "killed": true,
+    "killed_by": [
+      "HC-09",
+      "EX-10",
+      "EX-16",
+      "EX-17",
+      "HZ-01"
+    ]
+  },
+  {
+    "mutant": "M05 Audience not checked",
+    "killed": true,
+    "killed_by": [
+      "EX-17"
+    ]
+  },
+  {
+    "mutant": "M06 Agent expiry ignored",
+    "killed": true,
+    "killed_by": [
+      "EX-04"
+    ]
+  },
+  {
+    "mutant": "M07 Legal hold ignored",
+    "killed": true,
+    "killed_by": [
+      "EX-03"
+    ]
+  },
+  {
+    "mutant": "M08 Validity period ignored",
+    "killed": true,
+    "killed_by": [
+      "EX-08"
+    ]
+  },
+  {
+    "mutant": "M09 Agent purpose not checked",
+    "killed": true,
+    "killed_by": [
+      "EX-18"
+    ]
+  },
+  {
+    "mutant": "M10 Jurisdiction ignored",
+    "killed": true,
+    "killed_by": [
+      "EX-09"
+    ]
+  },
+  {
+    "mutant": "M11 User clearance ignored",
+    "killed": true,
+    "killed_by": [
+      "HC-07",
+      "EX-07"
+    ]
+  },
+  {
+    "mutant": "M12 Agent clearance ignored",
+    "killed": true,
+    "killed_by": [
+      "EX-19"
+    ]
+  },
+  {
+    "mutant": "M13 Staleness ignored",
+    "killed": true,
+    "killed_by": [
+      "HC-05",
+      "HZ-02"
+    ]
+  },
+  {
+    "mutant": "M14 Contested never refused",
+    "killed": true,
+    "killed_by": [
+      "EX-06"
+    ]
+  },
+  {
+    "mutant": "M15 Precedence reversed",
+    "killed": true,
+    "killed_by": [
+      "HC-03",
+      "HC-09",
+      "EX-07",
+      "EX-21b",
+      "EX-21c",
+      "FX-02c"
+    ]
+  },
+  {
+    "mutant": "M16 Fail-open when store down",
+    "killed": true,
+    "killed_by": [
+      "HC-12"
+    ]
+  },
+  {
+    "mutant": "M17 Successor not checked",
+    "killed": true,
+    "killed_by": [
+      "EX-02"
+    ]
+  },
+  {
+    "mutant": "M18 Version fence off",
+    "killed": true,
+    "killed_by": [
+      "EX-11"
+    ]
+  },
+  {
+    "mutant": "M19 Epoch fence off",
+    "killed": true,
+    "killed_by": [
+      "HC-06",
+      "FX-03c"
+    ]
+  },
+  {
+    "mutant": "M20 Grant may widen",
+    "killed": true,
+    "killed_by": [
+      "HC-08",
+      "FX-04b"
+    ]
+  },
+  {
+    "mutant": "M21 Auto-limit ignored",
+    "killed": true,
+    "killed_by": [
+      "EX-20"
+    ]
+  },
+  {
+    "mutant": "M22 Idempotency not required",
+    "killed": true,
+    "killed_by": [
+      "EX-15"
+    ]
+  },
+  {
+    "mutant": "M23 Training purpose not checked",
+    "killed": true,
+    "killed_by": [
+      "EX-12"
+    ]
+  },
+  {
+    "mutant": "M24 Model classification may drop",
+    "killed": true,
+    "killed_by": [
+      "EX-12c"
+    ]
+  },
+  {
+    "mutant": "M26 As-of unlocks any state",
+    "killed": true,
+    "killed_by": [
+      "EX-21d"
+    ]
+  },
+  {
+    "mutant": "M27 As-of ignores the period",
+    "killed": true,
+    "killed_by": [
+      "EX-21c"
+    ]
+  },
+  {
+    "mutant": "M28 Self-modification ignored",
+    "killed": true,
+    "killed_by": [
+      "FX-01"
+    ]
+  },
+  {
+    "mutant": "M29 Evidence type ignored",
+    "killed": true,
+    "killed_by": [
+      "FX-02",
+      "FX-02c"
+    ]
+  },
+  {
+    "mutant": "M30 Lease expiry ignored",
+    "killed": true,
+    "killed_by": [
+      "FX-03"
+    ]
+  },
+  {
+    "mutant": "M31 Chain only checks first hop",
+    "killed": true,
+    "killed_by": [
+      "FX-04b"
+    ]
+  },
+  {
+    "mutant": "M32 Chain depth unbounded",
+    "killed": true,
+    "killed_by": [
+      "FX-04c"
+    ]
+  },
+  {
+    "mutant": "M33 New check inserted early, not appended",
+    "killed": true,
+    "killed_by": [
+      "FX-02c"
+    ]
+  },
+  {
+    "mutant": "M25 Expired bundle accepted",
+    "killed": true,
+    "killed_by": [
+      "EX-13"
+    ]
+  }
+]

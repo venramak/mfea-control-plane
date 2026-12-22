@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mfea.dev/schemas/0.1/decision.schema.json",
+  "title": "MFEA decision record",
+  "type": "object",
+  "required": [
+    "asset_id",
+    "outcome",
+    "primary_reason",
+    "all_failed_checks"
+  ],
+  "properties": {
+    "decision_id": {
+      "type": "string"
+    },
+    "asset_id": {
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "ALLOW",
+        "DENY"
+      ]
+    },
+    "primary_reason": {
+      "type": "string"
+    },
+    "all_failed_checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "state": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resource_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "owner": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "successor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "epoch": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "valid_until": {
+      "type": "string"
+    },
+    "agent": {
+      "type": "string"
+    },
+    "user": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+asset_id,type,concept,owner,state,version,expires,purposes,classification,derived_from,freshness,valid_from,valid_to,contested
+sales-orders-2026,table,net_revenue,o-finance,Certified,v12,2027-03-31,kpi_report;answer_question,Confidential,,Fresh,,,
+customer-master,table,active_customer,o-sales,Expiring,v8,2027-01-15,answer_question;kpi_report,Internal,,Aging,,,yes
+returns-policy-v3,document,returns_policy,o-ops,Certified,v3,2027-06-30,answer_question,Internal,,Fresh,2026-04-01,,
+returns-policy-v2,document,returns_policy,o-ops,Superseded,v2,,answer_question,Internal,,Fresh,2025-04-01,2026-03-31,
+returns-chunk-118,chunk,returns_policy,o-ops,Certified,c1,2027-06-30,answer_question,Internal,returns-policy-v2,Fresh,,,
+supplier-draft-terms,document,supplier_terms,,Uncertified,d1,,,Internal,,Fresh,,,

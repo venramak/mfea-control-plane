@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mfea.dev/schemas/0.1/agent_card.schema.json",
+  "title": "MFEA Agent card",
+  "type": "object",
+  "required": [
+    "state",
+    "purposes",
+    "clearance",
+    "autonomy_tier",
+    "owner"
+  ],
+  "properties": {
+    "state": {
+      "enum": [
+        "Uncertified",
+        "Certified",
+        "Expiring",
+        "Superseded",
+        "Blocked"
+      ]
+    },
+    "certification_expires": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}"
+    },
+    "purposes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "clearance": {
+      "enum": [
+        "Public",
+        "Internal",
+        "Confidential",
+        "Restricted"
+      ]
+    },
+    "role": {
+      "type": "string"
+    },
+    "autonomy_tier": {
+      "enum": [
+        "suggest",
+        "confirm",
+        "act"
+      ]
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "owner": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string",
+      "description": "Asset id of the model this agent runs"
+    },
+    "idp_client_id": {
+      "type": "string",
+      "description": "Per-agent identity at the IdP (prerequisite P1)"
+    }
+  }
+}
