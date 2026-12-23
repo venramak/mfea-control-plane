@@ -4,7 +4,7 @@
 
        gh repo create mfea-control-plane --public --source . --push --description "Open specification, reference gates and evaluation kit for governing enterprise data for AI agents (MFEA 2.0)"
 
-2. **Turn on the demo.** In the repository: Settings → Pages → Source: GitHub Actions. The `demo` workflow publishes `demo/` at `https://<your-user>.github.io/mfea-control-plane/`.
+2. **The demo** is deployed on Vercel from the `demo/` folder and redeploys on every push to `main`.
 
 3. **Check the build.** The `check` workflow runs every test on each push. Add its badge to the README once it is green.
 
