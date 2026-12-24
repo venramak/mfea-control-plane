@@ -1,6 +1,6 @@
-# MFEA Control Plane Specification, version 0.2 (draft for implementation)
+# MFEA Control Plane Specification, version 0.2.1 (draft for implementation)
 
-Status: draft, version 0.2 (adds section 12; every v0.1 case still passes). Companion to the whitepaper *Governing Enterprise Data for AI Agents: MFEA 2.0*.
+Status: draft, version 0.2.1 (fixes findings F-04 to F-07, two of them from public review; every v0.1 and v0.2 case still passes). Companion to the whitepaper *Governing Enterprise Data for AI Agents: MFEA 2.0*.
 Licence: Apache-2.0 for code; CC BY 4.0 for this text.
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as described in RFC 2119 and RFC 8174 when, and only when, they appear in capitals.
@@ -13,10 +13,10 @@ This specification defines one decision, *may this agent, acting for this user, 
 
 | The control plane guarantees | It does not guarantee |
 | --- | --- |
-| Every source an agent receives was readable for that agent, user, purpose and date when it was served | That the answer built from those sources is correct |
+| Every source an agent receives, including chunks, embeddings and memories derived from other sources, was readable for that agent, user, purpose and date when it was served (R-4.2a) | That the answer built from those sources is correct |
 | Every refusal names its reason and an owner who can fix it | That the governed corpus is complete |
 | Every decision is logged with the resource version it was made on | That the model reasons well over what it receives |
-| A withdrawn or superseded source stops being served at the next decision | That a model forgets what is already in its weights (section 8) |
+| A withdrawn or superseded source stops being served at the next decision, and an action resting on it is refused (R-6.4) | That a model forgets what is already in its weights (section 8) |
 
 Governance raises the floor of trust. It does not raise the ceiling of capability.
 
@@ -51,7 +51,9 @@ Schemas are in `schemas/` (JSON Schema 2020-12).
 There are five states: Uncertified (the entry state), Certified, Expiring, Superseded and Blocked. Only Certified and Expiring are readable.
 
 - **R-4.1** When a certification's expiry date passes, the effective state MUST become Uncertified (not Blocked), with a `lapse_reason`. *Case: EX-01.*
-- **R-4.2** A derived item (chunk, embedding, memory, feature) MUST take the worst effective state of its sources. *Cases: HC-04, HC-10.*
+- **R-4.2** A derived item (chunk, embedding, memory, feature) MUST take the worst effective state of itself and its sources, in the order Blocked, Uncertified, Superseded (worst first). An as-of read of a Superseded version (R-4.4b) therefore never unlocks an item that also has an Uncertified or Blocked source. *Cases: HC-04, HC-10, LN-13, LN-14, LN-14b, LN-15 (finding F-07).*
+- **R-4.2a** A derived item MUST be at least as restricted as its strictest source on every control, not only trust state: legal hold if any source is held; the highest classification; only the purposes every source allows; only the jurisdictions, agent roles and user roles every restricting source allows; the latest `valid_from` and the earliest `valid_to`; the worst freshness; every evidence type; and every concept, contested if any is. The item's own labels can narrow this further but never widen it. *Cases: LN-01 to LN-10 (finding F-04).*
+- **R-4.2b** Sources MUST be followed for at least five hops. A source that cannot be found, or a chain longer than the hops followed, MUST make the derived item Uncertified (fail closed, I3). *Cases: LN-11, LN-11b, LN-12.*
 - **R-4.3** Legal hold is a flag, not a state, and MUST refuse reads whatever the state. *Case: EX-03.*
 - **R-4.3a** Absent or null claims MUST be treated as an unknown user with the lowest clearance; the decision still records every failed check. *Case: HC-09 (finding F-01).*
 - **R-4.4** Freshness (Fresh, Aging, Stale) is separate from trust state. A Stale asset MUST be refused for a time-sensitive purpose and MAY be served with a warning otherwise. *Cases: HC-05, HC-05b.*
@@ -101,6 +103,7 @@ A decision MUST validate against `decision.schema.json` and carry: decision id, 
 - **R-6.1** An action MUST be declared (preconditions, effect, reversibility, required autonomy tier) before any agent may take it. *Case: EX-14.*
 - **R-6.2** An agent below the required tier, or an amount above the action's auto-limit, MUST yield `NEEDS_CONFIRMATION`. *Cases: HC-11, EX-20, EX-20b.*
 - **R-6.3** A state-changing action MUST carry an idempotency key. *Cases: EX-15, EX-15b.*
+- **R-6.4** An action that rests on earlier reads MUST name the decisions it rests on, and each source MUST be re-checked just before the action takes effect: the source still exists, its version and the policy epoch still match the decision, and it is still readable. Otherwise the action is refused with `STALE_SOURCE`. An action declared with `requires_sources` and given none MUST be refused the same way. This check runs after R-6.1 to R-6.3. *Cases: AC-01 to AC-05 (finding F-05).*
 
 ## 7. Protocol binding: MCP
 
@@ -111,7 +114,7 @@ The reference binding (`mcp_server/`) exposes four tools:
 | `mfea_find` | concept | candidate assets with state, version, owner; **no content** |
 | `mfea_read` | asset ids, purpose, optional `as_of` | one decision per asset; a context packet with content **only on ALLOW** (or in shadow mode) |
 | `mfea_explain` | decision id | all failed checks, owner who can fix it, readable successor |
-| `mfea_act` | action id, params | ALLOW, NEEDS_CONFIRMATION or a refusal code |
+| `mfea_act` | action id, params, optional `based_on` (decision ids of the reads it rests on) | ALLOW, NEEDS_CONFIRMATION or a refusal code, including STALE_SOURCE (R-6.4) |
 
 - **R-7.1** A remote MCP binding MUST act as an OAuth 2.1 resource server and MUST publish Protected Resource Metadata (RFC 9728), as the MCP authorization specification (2026-07-28) requires of protected servers. Authorization is optional in MCP generally; it is REQUIRED for an MFEA binding.
 - **R-7.2** The tool schemas MUST NOT contain an identity argument (R-3.2). *MCP check.*
@@ -157,6 +160,12 @@ Most catalogs have C1, C2, C4 and some form of C3 and C5. Certification **expiry
 | F-01 | Two implementations disagreed on HC-09 | R-4.3a: null claims mean an unknown user; all checks still logged |
 | F-02 | H6 mechanism study: every historical tax question refused | R-4.4b: as-of reads of Superseded versions inside their validity period |
 | F-03 | Mutation run: 4 of 25 seeded faults survived | Cases EX-17 to EX-20b added; HC-11 had been passing for the wrong reason |
+| F-04 | Public review (Vadim Nareyko): a chunk of a contract on legal hold was served. Testing every control showed the same gap for classification, purpose, validity, jurisdiction, agent and user roles, freshness, evidence type and contested concepts; lineage past five hops was not checked | R-4.2a, R-4.2b; cases LN-01 to LN-12, LN-04c; mutants M34 to M45 |
+| F-05 | Public review (Kaushal Khodifad): a source retired between the read and the action did not stop the action. R-12.1 required the re-check, but no contract enforced it | R-6.4; `STALE_SOURCE`; `mfea_act` takes `based_on`; cases AC-01 to AC-05; mutants M46 to M48 |
+| F-06 | Testing the F-04 fix on random lineage: the Rego policy raised an evaluation error when a derived item had two unreadable sources in different states | Rego reports one state deterministically; case LN-13; `tools/rego_differential.py` |
+| F-07 | Random Rego-vs-Python comparison while testing F-04: "worst state" had no defined order. A Superseded item built on a Blocked source could be read by an as-of question, because the item's own state hid the source's | R-4.2 now orders states (Blocked, Uncertified, Superseded); cases LN-14, LN-14b, LN-15; mutant M49 |
+
+Findings are recorded in `FINDINGS.md` with their reporters. How to report one: `CONTRIBUTING.md`.
 
 ## 12. Invariants, versioning and extensions (v0.2)
 
@@ -191,6 +200,10 @@ These hold in every version. A revision that breaks one is not a version of MFEA
 - **R-12.4 Delegation chain.** For a chain of spawned or delegated agents, every hop MUST narrow (R-4.6) and the depth MUST NOT exceed the root grant's limit (`DELEGATION_TOO_DEEP`). The composition is owned by the orchestrator's owner. *Cases: FX-04 to FX-04c.*
 - **R-12.5 Horizon cases.** Cases HZ-01 to HZ-04 (foreign issuer, stale sensor feed before actuation, a learning model's failed re-evaluation, a memory of a superseded source) are decided by v0.1 mechanisms. HZ-02 assumes freshness for streams is computed in seconds; that computation is *specified, not built*.
 - **R-12.6 Cryptographic agility.** Signed claims and bundles MUST name their algorithm, and verifiers MUST accept a configured list, so algorithms can be replaced without changing the specification.
+
+### 12.2a v0.2.1 changes
+
+v0.2.1 adds R-4.2a, R-4.2b and R-6.4. No read check, reason code or check position changes, so R-12.0a holds: every v0.1 and v0.2 case passes unchanged. `STALE_SOURCE` is a new action result, returned only after every v0.2 action check passes.
 
 ### 12.3 Assumptions
 

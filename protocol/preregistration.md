@@ -13,6 +13,7 @@ Authors: Venkat Rao (ORCID 0009-0003-3477-1225) [+ co-investigators]. Site: [org
 - RQ4. Do independent certifiers agree, and do they catch seeded known-bad items? (H4)
 - RQ5. Does a governed meaning layer reduce definition errors in agent answers? (H5)
 - RQ6. For a fixed model, does governed retrieval raise the trust floor relative to native controls and to fine-tuning? (H6)
+- RQ7. How often does the gate refuse the right source, and why? (H7: the cost of over-blocking)
 
 ## 3. Hypotheses (directional, with falsification rules)
 | ID | Prediction (as in whitepaper Appendix D) | Counts against the model if |
@@ -24,6 +25,7 @@ Authors: Venkat Rao (ORCID 0009-0003-3477-1225) [+ co-investigators]. Site: [org
 | H4 | Cohen's kappa ≥ 0.6 after two cycles on ≥ 100 items; ≥ 90% of seeded known-bad items rejected | Kappa below 0.6 or catch rate below 90% after two cycles |
 | H5 | Context-packet answers make at least a third fewer definition and stale-source errors than plain retrieval and than retrieval with an ungoverned glossary | Reduction under a third against either comparison arm |
 | H6 | For a fixed model: unsafe-source rate C < B; no restricted disclosures in C; correct-or-abstain C ≥ A | C not lower than B on unsafe-source rate, or any disclosure in C |
+| H7 | Wrongful refusals (sampled refusals whose source reviewers judge was the right one) are under 10% of sampled refusals; causes are reported by type (label, policy, lineage) | Over 15% of sampled refusals are wrongful (10% to 15% is reported as inconclusive) |
 
 ## 4. Design
 Phased before-and-after field evaluation at one or more sites: (1) shadow mode, at least 30 days, gate decides and logs but blocks nothing; (2) enforcement on a pre-declared set of agents and assets. H5 and H6 are within-subjects comparisons on a fixed question set (see `domain_study_protocol.md`). This is not a randomised trial; threats are listed in section 9.
@@ -35,7 +37,7 @@ Phased before-and-after field evaluation at one or more sites: (1) shadow mode, 
 - H4: two certifiers, ≥ 100 items, with 10% seeded known-bad items unknown to the certifiers.
 
 ## 6. Variables
-Violation gap, coverage gap, incremental gap (definitions: `analysis_plan.md` A1); consequential score 0 to 3 (`consequential_rubric.md`); renewal and first-certification minutes; kappa; catch rate; definition-error rate; H6 metrics (`domain_study_protocol.md`).
+Violation gap, coverage gap, incremental gap (definitions: `analysis_plan.md` A1); consequential score 0 to 3 and right-source judgement (`consequential_rubric.md`); wrongful-refusal rate and its causes (A3a); renewal and first-certification minutes; kappa; catch rate; definition-error rate; H6 metrics (`domain_study_protocol.md`).
 
 ## 7. Existing data
 [Declare any shadow logs collected before registration, their dates, and whether anyone has computed the H1 estimate from them. If yes, H1 becomes exploratory for that period.]

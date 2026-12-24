@@ -19,7 +19,24 @@
     "killed_by": [
       "HC-04",
       "HC-10",
-      "HZ-04"
+      "HZ-04",
+      "LN-01",
+      "LN-02",
+      "LN-03",
+      "LN-04",
+      "LN-04c",
+      "LN-05",
+      "LN-06",
+      "LN-07",
+      "LN-08",
+      "LN-09",
+      "LN-10",
+      "LN-11b",
+      "LN-12",
+      "LN-13",
+      "LN-14",
+      "LN-14b",
+      "LN-15"
     ]
   },
   {
@@ -51,14 +68,17 @@
     "mutant": "M07 Legal hold ignored",
     "killed": true,
     "killed_by": [
-      "EX-03"
+      "EX-03",
+      "LN-01"
     ]
   },
   {
     "mutant": "M08 Validity period ignored",
     "killed": true,
     "killed_by": [
-      "EX-08"
+      "EX-08",
+      "LN-04",
+      "LN-04c"
     ]
   },
   {
@@ -72,7 +92,8 @@
     "mutant": "M10 Jurisdiction ignored",
     "killed": true,
     "killed_by": [
-      "EX-09"
+      "EX-09",
+      "LN-05"
     ]
   },
   {
@@ -80,7 +101,8 @@
     "killed": true,
     "killed_by": [
       "HC-07",
-      "EX-07"
+      "EX-07",
+      "LN-02"
     ]
   },
   {
@@ -95,14 +117,16 @@
     "killed": true,
     "killed_by": [
       "HC-05",
-      "HZ-02"
+      "HZ-02",
+      "LN-03"
     ]
   },
   {
     "mutant": "M14 Contested never refused",
     "killed": true,
     "killed_by": [
-      "EX-06"
+      "EX-06",
+      "LN-06"
     ]
   },
   {
@@ -135,7 +159,8 @@
     "mutant": "M18 Version fence off",
     "killed": true,
     "killed_by": [
-      "EX-11"
+      "EX-11",
+      "AC-03"
     ]
   },
   {
@@ -186,7 +211,9 @@
     "mutant": "M26 As-of unlocks any state",
     "killed": true,
     "killed_by": [
-      "EX-21d"
+      "EX-21d",
+      "LN-14b",
+      "LN-15"
     ]
   },
   {
@@ -208,7 +235,8 @@
     "killed": true,
     "killed_by": [
       "FX-02",
-      "FX-02c"
+      "FX-02c",
+      "LN-09"
     ]
   },
   {
@@ -244,6 +272,123 @@
     "killed": true,
     "killed_by": [
       "EX-13"
+    ]
+  },
+  {
+    "mutant": "M34 Hold not inherited",
+    "killed": true,
+    "killed_by": [
+      "LN-01"
+    ]
+  },
+  {
+    "mutant": "M35 Classification not inherited",
+    "killed": true,
+    "killed_by": [
+      "LN-02"
+    ]
+  },
+  {
+    "mutant": "M36 Purposes not narrowed by sources",
+    "killed": true,
+    "killed_by": [
+      "LN-07"
+    ]
+  },
+  {
+    "mutant": "M37 Validity not inherited",
+    "killed": true,
+    "killed_by": [
+      "LN-04c",
+      "LN-14"
+    ]
+  },
+  {
+    "mutant": "M38 Over-long lineage fails open",
+    "killed": true,
+    "killed_by": [
+      "LN-11b"
+    ]
+  },
+  {
+    "mutant": "M39 Missing source fails open",
+    "killed": true,
+    "killed_by": [
+      "LN-12"
+    ]
+  },
+  {
+    "mutant": "M40 Jurisdictions not inherited",
+    "killed": true,
+    "killed_by": [
+      "LN-05"
+    ]
+  },
+  {
+    "mutant": "M41 Agent roles not inherited",
+    "killed": true,
+    "killed_by": [
+      "EX-23",
+      "LN-08"
+    ]
+  },
+  {
+    "mutant": "M42 User roles not inherited",
+    "killed": true,
+    "killed_by": [
+      "LN-10"
+    ]
+  },
+  {
+    "mutant": "M43 Freshness not inherited",
+    "killed": true,
+    "killed_by": [
+      "LN-03"
+    ]
+  },
+  {
+    "mutant": "M44 Evidence type not inherited",
+    "killed": true,
+    "killed_by": [
+      "LN-09"
+    ]
+  },
+  {
+    "mutant": "M45 Contested concept not inherited",
+    "killed": true,
+    "killed_by": [
+      "LN-06"
+    ]
+  },
+  {
+    "mutant": "M46 Action does not re-check sources",
+    "killed": true,
+    "killed_by": [
+      "AC-02",
+      "AC-03",
+      "AC-04"
+    ]
+  },
+  {
+    "mutant": "M47 Action ignores a source's current state",
+    "killed": true,
+    "killed_by": [
+      "AC-04"
+    ]
+  },
+  {
+    "mutant": "M48 Action may skip required sources",
+    "killed": true,
+    "killed_by": [
+      "AC-05"
+    ]
+  },
+  {
+    "mutant": "M49 Superseded can hide a worse source state",
+    "killed": true,
+    "killed_by": [
+      "LN-14b",
+      "LN-15"
     ]
   }
 ]

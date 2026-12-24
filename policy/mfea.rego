@@ -62,31 +62,87 @@ common contains "CONTEXT_UNVERIFIED" if not context_ok
 
 common contains "AGENT_NOT_CERTIFIED" if not agent_state in readable
 
-# ---- per-asset state, with lineage (one and two levels) ----
+# ---- per-asset lineage (SPEC R-4.2, R-4.2a, R-4.2b) ----
+# Sources are followed up to five hops. A missing source or a longer chain fails closed.
 own_state(a) := lapse(object.get(a, "state", "Uncertified"), object.get(a, "certification_expires", ""))
 
-src_state(id) := own_state(reg.assets[id]) if reg.assets[id]
-else := "Uncertified"
+srcs(ids) := {s | some i in ids; some s in object.get(object.get(reg.assets, i, {}), "derived_from", [])}
 
-bad_source(a) := s if {
-	some id in object.get(a, "derived_from", [])
-	s := src_state(id)
-	not s in readable
+hop1(a) := {s | some s in object.get(a, "derived_from", [])}
+
+hop2(a) := srcs(hop1(a))
+
+hop3(a) := srcs(hop2(a))
+
+hop4(a) := srcs(hop3(a))
+
+hop5(a) := srcs(hop4(a))
+
+anc_ids(a) := (((hop1(a) | hop2(a)) | hop3(a)) | hop4(a)) | hop5(a)
+
+ancestors(a) := [reg.assets[i] | some i in anc_ids(a); reg.assets[i]]
+
+lineage_broken(a) if {
+	some i in anc_ids(a)
+	not reg.assets[i]
 }
 
-bad_source(a) := s if {
-	some id in object.get(a, "derived_from", [])
-	src := reg.assets[id]
-	some id2 in object.get(src, "derived_from", [])
-	s := src_state(id2)
-	not s in readable
+lineage_broken(a) if count(srcs(hop5(a)) - anc_ids(a)) > 0
+
+chain(a) := array.concat([a], ancestors(a))
+
+# R-4.2 "worst" state. Superseded is the mildest non-readable state, so an as-of read (R-4.4b)
+# never unlocks an item that also has an Uncertified or Blocked source.
+state_rank := {"Certified": 0, "Expiring": 1, "Superseded": 2, "Uncertified": 3, "Blocked": 4}
+
+rank(s) := state_rank[s] if state_rank[s]
+else := 4
+
+bad_states(a) := {s | some x in chain(a); s := own_state(x); not s in readable} | {"Uncertified" | lineage_broken(a)}
+
+eff_state(a) := own_state(a) if count(bad_states(a)) == 0
+else := s if {
+	worst := max({rank(x) | some x in bad_states(a)})
+	some s in bad_states(a)
+	rank(s) == worst
 }
 
-eff_state(a) := s if {
-	s0 := own_state(a)
-	s0 in readable
-	some s in {x | x := bad_source(a)}
-} else := own_state(a)
+# R-4.2a (finding F-04): the strictest value along the chain, for every control.
+eff_hold(a) if {
+	some x in chain(a)
+	object.get(x, "legal_hold", false) == true
+}
+
+eff_level(a) := max({level[object.get(x, "classification", "Restricted")] | some x in chain(a)})
+
+purpose_ok(a) if {
+	every x in chain(a) {
+		req.purpose in object.get(x, "purposes", [])
+	}
+}
+
+restricted_out(key, a, v) if {
+	some x in chain(a)
+	r := object.get(x, key, [])
+	count(r) > 0
+	not v in r
+}
+
+has_key(key, a) if {
+	some x in chain(a)
+	count(object.get(x, key, [])) > 0
+}
+
+eff_vf(a) := max({x.valid_from | some x in chain(a); object.get(x, "valid_from", "") != ""})
+
+eff_vt(a) := min({x.valid_to | some x in chain(a); object.get(x, "valid_to", "") != ""})
+
+fresh_rank := {"Fresh": 0, "Aging": 1, "Stale": 2}
+
+eff_stale(a) if {
+	some x in chain(a)
+	object.get(x, "freshness", "Fresh") == "Stale"
+}
 
 # ---- per-asset failures ----
 fails(id) := common | {"UNKNOWN_ASSET"} if not reg.assets[id]
@@ -95,7 +151,7 @@ fails(id) := common | asset_fails(reg.assets[id]) if reg.assets[id]
 
 asset_fails(a) := {f | some f in order; chk(f, a)}
 
-chk("LEGAL_HOLD", a) if object.get(a, "legal_hold", false) == true
+chk("LEGAL_HOLD", a) if eff_hold(a)
 
 chk("NOT_READABLE_STATE", a) if {
 	not eff_state(a) in readable
@@ -106,60 +162,49 @@ chk("NOT_READABLE_STATE", a) if {
 historical(a) if {
 	eff_state(a) == "Superseded"
 	req.as_of
-	a.valid_from <= req.as_of
-	req.as_of <= a.valid_to
+	eff_vf(a) <= req.as_of
+	req.as_of <= eff_vt(a)
 }
 
 chk("OUT_OF_VALIDITY", a) if {
-	vf := object.get(a, "valid_from", "")
-	vf != ""
-	object.get(req, "as_of", req.now) < vf
+	object.get(req, "as_of", req.now) < eff_vf(a)
 }
 
 chk("OUT_OF_VALIDITY", a) if {
-	vt := object.get(a, "valid_to", "")
-	vt != ""
-	object.get(req, "as_of", req.now) > vt
+	object.get(req, "as_of", req.now) > eff_vt(a)
 }
 
-chk("PURPOSE_NOT_ALLOWED", a) if not req.purpose in object.get(a, "purposes", [])
+chk("PURPOSE_NOT_ALLOWED", a) if not purpose_ok(a)
 
 chk("PURPOSE_NOT_ALLOWED", a) if not req.purpose in object.get(agent, "purposes", [])
 
 chk("PURPOSE_NOT_ALLOWED", a) if {
-	j := object.get(a, "jurisdictions", [])
-	count(j) > 0
 	subj := object.get(object.get(req, "context", {}), "subject_jurisdiction", "")
 	subj != ""
-	not subj in j
+	restricted_out("jurisdictions", a, subj)
 }
 
-chk("AGENT_NOT_ALLOWED", a) if {
-	r := object.get(a, "allowed_agent_roles", [])
-	count(r) > 0
-	not object.get(agent, "role", "") in r
-}
+chk("AGENT_NOT_ALLOWED", a) if restricted_out("allowed_agent_roles", a, object.get(agent, "role", ""))
+
+chk("USER_NOT_ALLOWED", a) if restricted_out("allowed_user_roles", a, object.get(user, "role", ""))
 
 chk("USER_NOT_ALLOWED", a) if {
-	r := object.get(a, "allowed_user_roles", [])
-	count(r) > 0
-	not object.get(user, "role", "") in r
-}
-
-chk("USER_NOT_ALLOWED", a) if {
-	level[object.get(a, "classification", "Restricted")] > level[object.get(user, "clearance", "Public")]
+	eff_level(a) > level[object.get(user, "clearance", "Public")]
 }
 
 chk("CLEARANCE_INSUFFICIENT", a) if {
-	level[object.get(a, "classification", "Restricted")] > level[object.get(agent, "clearance", "Public")]
+	eff_level(a) > level[object.get(agent, "clearance", "Public")]
 }
 
 chk("STALE_FOR_PURPOSE", a) if {
-	object.get(a, "freshness", "Fresh") == "Stale"
+	eff_stale(a)
 	object.get(purpose, "time_sensitive", false) == true
 }
 
-contested(a) if object.get(object.get(object.get(reg, "concepts", {}), object.get(a, "concept", ""), {}), "contested", false) == true
+contested(a) if {
+	some x in chain(a)
+	object.get(object.get(object.get(reg, "concepts", {}), object.get(x, "concept", ""), {}), "contested", false) == true
+}
 
 chk("CONCEPT_CONTESTED", a) if {
 	contested(a)
@@ -195,5 +240,6 @@ else := "NONE"
 chk("EVIDENCE_TYPE_NOT_ALLOWED", a) if {
 	allowed := object.get(purpose, "allowed_evidence", [])
 	count(allowed) > 0
-	not object.get(a, "evidence_type", "observed") in allowed
+	some x in chain(a)
+	not object.get(x, "evidence_type", "observed") in allowed
 }

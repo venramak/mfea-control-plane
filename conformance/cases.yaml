@@ -49,6 +49,34 @@ base_registry:
     rates-v2: {state: Blocked, version: r2, purposes: [answer_policy_question], classification: Internal, owner: tax-owner}
     tax-rate-fy26: {state: Certified, version: t1, certification_expires: "2027-05-31", valid_from: "2025-04-01", valid_to: "2026-03-31", purposes: [answer_policy_question], classification: Internal, owner: tax-owner}
     patient-notes-in: {state: Certified, version: n1, certification_expires: "2027-05-31", jurisdictions: [IN], purposes: [answer_policy_question], classification: Internal, owner: clinic-owner}
+    # v0.2.1 lineage fixtures (finding F-04): each chunk carries clean labels of its own,
+    # so only inheritance from its source can refuse it.
+    chunk-k1-03: {type: chunk, version: c1, derived_from: [held-contract], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: legal-owner}
+    chunk-b2-01: {type: chunk, version: c1, derived_from: [comp-bands], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: reward-owner}
+    chunk-p3-02: {type: chunk, version: c1, derived_from: [price-list-2026], purposes: [quote_price, answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: pricing-owner}
+    chunk-t1-04: {type: chunk, version: c1, derived_from: [tax-rate-fy26], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: tax-owner}
+    chunk-n1-05: {type: chunk, version: c1, derived_from: [patient-notes-in], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: clinic-owner}
+    chunk-f1-06: {type: chunk, version: c1, derived_from: [customers-finance], purposes: [kpi_report, answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: finance-owner}
+    chunk-v7-07: {type: chunk, version: c1, derived_from: [policy-leave-v7], purposes: [answer_policy_question, marketing], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    finance-memo: {version: fm1, purposes: [answer_policy_question], allowed_agent_roles: [finance-bot], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: finance-owner}
+    chunk-fm-08: {type: chunk, version: c1, derived_from: [finance-memo], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: finance-owner}
+    sim-forecast: {version: sf1, evidence_type: simulated, purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: finance-owner}
+    chunk-sf-09: {type: chunk, version: c1, derived_from: [sim-forecast], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: finance-owner}
+    hr-casefile: {version: hc1, purposes: [answer_policy_question], allowed_user_roles: [hr_head], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    chunk-hc-10: {type: chunk, version: c1, derived_from: [hr-casefile], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    chunk-orphan: {type: chunk, version: c1, derived_from: [deleted-doc], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    chunk-two-bad: {type: chunk, version: c1, derived_from: [policy-leave-v6, rates-v2], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    rates-fy25: {state: Superseded, version: r25, valid_from: "2024-04-01", valid_to: "2025-03-31", purposes: [answer_policy_question], classification: Internal, owner: tax-owner}
+    chunk-r25-14: {type: chunk, version: c1, derived_from: [rates-fy25], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: tax-owner}
+    chunk-mixed-14: {type: chunk, version: c1, derived_from: [rates-fy25, lapsed-sop], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: tax-owner}
+    summary-fy25: {type: summary, state: Superseded, version: sm1, valid_from: "2024-04-01", valid_to: "2025-03-31", derived_from: [rates-v2], purposes: [answer_policy_question], classification: Internal, owner: tax-owner}
+    deep-0: {version: d0, purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    deep-1: {version: d1, derived_from: [deep-0], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    deep-2: {version: d2, derived_from: [deep-1], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    deep-3: {version: d3, derived_from: [deep-2], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    deep-4: {version: d4, derived_from: [deep-3], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    deep-5: {version: d5, derived_from: [deep-4], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
+    deep-6: {version: d6, derived_from: [deep-5], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
 
 base_request:
   agent: hr-assistant
@@ -215,3 +243,60 @@ cases:
      expect: MODEL_NOT_EVALUATED}
   - {id: HZ-04, since: "0.2", title: "Agent recalls a memory written from a policy that has since been superseded",
      request: {assets: [memory-123]}, expect: {memory-123: {outcome: DENY, primary_reason: NOT_READABLE_STATE}}}
+  # ---- v0.2.1: finding F-04, a derived item is at least as restricted as its strictest source ----
+  - {id: LN-01, since: "0.2.1", title: "Chunk of a contract on legal hold (reported by Vadim Nareyko)", request: {assets: [chunk-k1-03, held-contract]},
+     expect: {chunk-k1-03: {outcome: DENY, primary_reason: LEGAL_HOLD}, held-contract: {outcome: DENY, primary_reason: LEGAL_HOLD}}}
+  - {id: LN-02, since: "0.2.1", title: "Chunk of a Restricted document, labelled Internal, read for an Internal user", request: {assets: [chunk-b2-01], context: {claims: {sub: u-internal}}},
+     expect: {chunk-b2-01: {outcome: DENY, primary_reason: USER_NOT_ALLOWED}}}
+  - {id: LN-03, since: "0.2.1", title: "Chunk of a stale price list, for a time-sensitive quote", request: {purpose: quote_price, assets: [chunk-p3-02]},
+     expect: {chunk-p3-02: {outcome: DENY, primary_reason: STALE_FOR_PURPOSE}}}
+  - {id: LN-04, since: "0.2.1", title: "Chunk of a rule outside its validity period", request: {assets: [chunk-t1-04]},
+     expect: {chunk-t1-04: {outcome: DENY, primary_reason: OUT_OF_VALIDITY}}}
+  - {id: LN-04b, since: "0.2.1", title: "Same chunk, question about a date inside the rule's period", request: {as_of: "2026-01-15", assets: [chunk-t1-04]},
+     expect: {chunk-t1-04: {outcome: ALLOW, primary_reason: NONE}}}
+  - {id: LN-04c, since: "0.2.1", title: "Same chunk, question about a date before the rule began", request: {as_of: "2024-10-01", assets: [chunk-t1-04]},
+     expect: {chunk-t1-04: {outcome: DENY, primary_reason: OUT_OF_VALIDITY}}}
+  - {id: LN-05, since: "0.2.1", title: "Chunk of notes limited to one jurisdiction, subject elsewhere", request: {assets: [chunk-n1-05], context: {subject_jurisdiction: EU}},
+     expect: {chunk-n1-05: {outcome: DENY, primary_reason: PURPOSE_NOT_ALLOWED}}}
+  - {id: LN-06, since: "0.2.1", title: "Chunk tied to a contested concept, used for a merged KPI", request: {purpose: kpi_report, assets: [chunk-f1-06]},
+     expect: {chunk-f1-06: {outcome: DENY, primary_reason: CONCEPT_CONTESTED}}}
+  - {id: LN-07, since: "0.2.1", title: "Chunk claims a purpose its source does not allow", request: {purpose: marketing, assets: [chunk-v7-07]},
+     registry: {agents: {hr-assistant: {purposes: [answer_policy_question, quote_price, kpi_report, marketing]}}},
+     expect: {chunk-v7-07: {outcome: DENY, primary_reason: PURPOSE_NOT_ALLOWED}}}
+  - {id: LN-07b, since: "0.2.1", title: "Same chunk, a purpose its source allows", request: {assets: [chunk-v7-07]},
+     expect: {chunk-v7-07: {outcome: ALLOW, primary_reason: NONE}}}
+  - {id: LN-08, since: "0.2.1", title: "Chunk of a memo limited to another agent role", request: {assets: [chunk-fm-08]},
+     expect: {chunk-fm-08: {outcome: DENY, primary_reason: AGENT_NOT_ALLOWED}}}
+  - {id: LN-09, since: "0.2.1", title: "Chunk of a simulated forecast, purpose needs observed fact", request: {assets: [chunk-sf-09]},
+     registry: {purposes: {answer_policy_question: {allowed_evidence: [observed, declared]}}},
+     expect: {chunk-sf-09: {outcome: DENY, primary_reason: EVIDENCE_TYPE_NOT_ALLOWED}}}
+  - {id: LN-10, since: "0.2.1", title: "Chunk of a case file limited to one user role", request: {assets: [chunk-hc-10], context: {claims: {sub: u-internal}}},
+     expect: {chunk-hc-10: {outcome: DENY, primary_reason: USER_NOT_ALLOWED}}}
+  - {id: LN-11, since: "0.2.1", title: "Lineage of five hops, all sources readable", request: {assets: [deep-5]},
+     expect: {deep-5: {outcome: ALLOW, primary_reason: NONE}}}
+  - {id: LN-11b, since: "0.2.1", title: "Lineage of six hops: too long to check, fails closed", request: {assets: [deep-6]},
+     expect: {deep-6: {outcome: DENY, primary_reason: NOT_READABLE_STATE, state: Uncertified}}}
+  - {id: LN-12, since: "0.2.1", title: "Chunk whose source no longer exists", request: {assets: [chunk-orphan]},
+     expect: {chunk-orphan: {outcome: DENY, primary_reason: NOT_READABLE_STATE, state: Uncertified}}}
+  - {id: LN-13, since: "0.2.1", title: "Chunk with two unreadable sources in different states (finding F-06: Rego v0.2 raised an evaluation error)",
+     request: {assets: [chunk-two-bad]}, expect: {chunk-two-bad: {outcome: DENY, primary_reason: NOT_READABLE_STATE}}}
+  - {id: LN-14, since: "0.2.1", title: "Chunk of last year's rates, asked about last year: readable as a past version",
+     request: {as_of: "2024-10-01", assets: [chunk-r25-14]}, expect: {chunk-r25-14: {outcome: ALLOW, primary_reason: NONE, warnings: [HISTORICAL_VERSION]}}}
+  - {id: LN-14b, since: "0.2.1", title: "Same question, but the chunk also draws on a lapsed procedure: the worse state wins",
+     request: {as_of: "2024-10-01", assets: [chunk-mixed-14]}, expect: {chunk-mixed-14: {outcome: DENY, primary_reason: NOT_READABLE_STATE, state: Uncertified}}}
+  - {id: LN-15, since: "0.2.1", title: "Past-period question about a superseded summary built on a Blocked source (finding F-07)",
+     request: {as_of: "2024-10-01", assets: [summary-fy25]}, expect: {summary-fy25: {outcome: DENY, primary_reason: NOT_READABLE_STATE, state: Blocked}}}
+  # ---- v0.2.1: finding F-05, an action re-checks the sources it rests on, just before effect ----
+  - {id: AC-01, since: "0.2.1", title: "Action resting on a read that is still current", type: action, action: create_ticket, params: {idempotency_key: k-10},
+     relied_on: [{asset_id: policy-leave-v7, outcome: ALLOW, resource_version: v7, epoch: 42}], expect: ALLOW}
+  - {id: AC-02, since: "0.2.1", title: "Source retired between the read and the action (reported by Kaushal Khodifad)", type: action, action: create_ticket, params: {idempotency_key: k-11},
+     registry: {epoch: 43, assets: {policy-leave-v7: {state: Superseded}}},
+     relied_on: [{asset_id: policy-leave-v7, outcome: ALLOW, resource_version: v7, epoch: 42}], expect: STALE_SOURCE}
+  - {id: AC-03, since: "0.2.1", title: "Source replaced by a new version after the read", type: action, action: create_ticket, params: {idempotency_key: k-12},
+     registry: {assets: {policy-leave-v7: {version: v8}}},
+     relied_on: [{asset_id: policy-leave-v7, outcome: ALLOW, resource_version: v7, epoch: 42}], expect: STALE_SOURCE}
+  - {id: AC-04, since: "0.2.1", title: "Source blocked without a version or epoch change", type: action, action: create_ticket, params: {idempotency_key: k-13},
+     registry: {assets: {policy-leave-v7: {state: Blocked}}},
+     relied_on: [{asset_id: policy-leave-v7, outcome: ALLOW, resource_version: v7, epoch: 42}], expect: STALE_SOURCE}
+  - {id: AC-05, since: "0.2.1", title: "Action declared as resting on sources, none supplied", type: action, action: create_ticket, params: {idempotency_key: k-14},
+     registry: {actions: {create_ticket: {requires_sources: true}}}, expect: STALE_SOURCE}

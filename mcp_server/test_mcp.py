@@ -45,12 +45,21 @@ async def main():
         act = payload(await c.call_tool("mfea_act", {"action_id": "apply_discount", "params": {"amount": 12, "idempotency_key": "k"}}))
         checks.append(("action above limit needs confirmation", act["verdict"] == "NEEDS_CONFIRMATION", act))
 
+        # F-05 at the protocol level: an action re-checks the reads it rests on, just before effect.
+        ok_act = payload(await c.call_tool("mfea_act", {"action_id": "create_ticket", "params": {"idempotency_key": "k-20"},
+                                                        "based_on": [v7["decision_id"]]}))
+        checks.append(("action on a current source allowed", ok_act["verdict"] == "ALLOW", ok_act))
+        reg["assets"]["policy-leave-v7"]["state"] = "Superseded"; reg["epoch"] = 43   # retired after the read
+        stale = payload(await c.call_tool("mfea_act", {"action_id": "create_ticket", "params": {"idempotency_key": "k-21"},
+                                                       "based_on": [v7["decision_id"]]}))
+        checks.append(("action on a source retired after the read refused", stale["verdict"] == "STALE_SOURCE", stale))
+
         # HC-09 at the protocol level: the tool schema has no identity argument to forge.
         schema = next(t for t in (await c.list_tools()).tools if t.name == "mfea_read").input_schema
         checks.append(("no identity/claims argument in tool schema", not ({"user", "claims", "role", "sub"} & set(schema.get("properties", {}))), list(schema.get("properties", {}))))
 
     lines = [json.loads(l) for l in log.read_text().splitlines()]
-    checks.append(("every read and action logged", len(lines) == 5, len(lines)))
+    checks.append(("every read and action logged", len(lines) == 7, len(lines)))
     ok = True
     for name, passed, detail in checks:
         ok &= passed

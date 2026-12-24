@@ -1006,6 +1006,464 @@
       },
       "pass": true,
       "problems": []
+    },
+    {
+      "id": "LN-01",
+      "title": "Chunk of a contract on legal hold (reported by Vadim Nareyko)",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-k1-03": [
+          "DENY",
+          "LEGAL_HOLD"
+        ],
+        "held-contract": [
+          "DENY",
+          "LEGAL_HOLD"
+        ]
+      },
+      "rego": {
+        "chunk-k1-03": [
+          "DENY",
+          "LEGAL_HOLD"
+        ],
+        "held-contract": [
+          "DENY",
+          "LEGAL_HOLD"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-02",
+      "title": "Chunk of a Restricted document, labelled Internal, read for an Internal user",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-b2-01": [
+          "DENY",
+          "USER_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "chunk-b2-01": [
+          "DENY",
+          "USER_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-03",
+      "title": "Chunk of a stale price list, for a time-sensitive quote",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-p3-02": [
+          "DENY",
+          "STALE_FOR_PURPOSE"
+        ]
+      },
+      "rego": {
+        "chunk-p3-02": [
+          "DENY",
+          "STALE_FOR_PURPOSE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-04",
+      "title": "Chunk of a rule outside its validity period",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-t1-04": [
+          "DENY",
+          "OUT_OF_VALIDITY"
+        ]
+      },
+      "rego": {
+        "chunk-t1-04": [
+          "DENY",
+          "OUT_OF_VALIDITY"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-04b",
+      "title": "Same chunk, question about a date inside the rule's period",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-t1-04": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "chunk-t1-04": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-04c",
+      "title": "Same chunk, question about a date before the rule began",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-t1-04": [
+          "DENY",
+          "OUT_OF_VALIDITY"
+        ]
+      },
+      "rego": {
+        "chunk-t1-04": [
+          "DENY",
+          "OUT_OF_VALIDITY"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-05",
+      "title": "Chunk of notes limited to one jurisdiction, subject elsewhere",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-n1-05": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "chunk-n1-05": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-06",
+      "title": "Chunk tied to a contested concept, used for a merged KPI",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-f1-06": [
+          "DENY",
+          "CONCEPT_CONTESTED"
+        ]
+      },
+      "rego": {
+        "chunk-f1-06": [
+          "DENY",
+          "CONCEPT_CONTESTED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-07",
+      "title": "Chunk claims a purpose its source does not allow",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-v7-07": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "chunk-v7-07": [
+          "DENY",
+          "PURPOSE_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-07b",
+      "title": "Same chunk, a purpose its source allows",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-v7-07": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "chunk-v7-07": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-08",
+      "title": "Chunk of a memo limited to another agent role",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-fm-08": [
+          "DENY",
+          "AGENT_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "chunk-fm-08": [
+          "DENY",
+          "AGENT_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-09",
+      "title": "Chunk of a simulated forecast, purpose needs observed fact",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-sf-09": [
+          "DENY",
+          "EVIDENCE_TYPE_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "chunk-sf-09": [
+          "DENY",
+          "EVIDENCE_TYPE_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-10",
+      "title": "Chunk of a case file limited to one user role",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-hc-10": [
+          "DENY",
+          "USER_NOT_ALLOWED"
+        ]
+      },
+      "rego": {
+        "chunk-hc-10": [
+          "DENY",
+          "USER_NOT_ALLOWED"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-11",
+      "title": "Lineage of five hops, all sources readable",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "deep-5": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "deep-5": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-11b",
+      "title": "Lineage of six hops: too long to check, fails closed",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "deep-6": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "deep-6": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-12",
+      "title": "Chunk whose source no longer exists",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-orphan": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "chunk-orphan": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-13",
+      "title": "Chunk with two unreadable sources in different states (finding F-06: Rego v0.2 raised an evaluation error)",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-two-bad": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "chunk-two-bad": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-14",
+      "title": "Chunk of last year's rates, asked about last year: readable as a past version",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-r25-14": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "chunk-r25-14": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-14b",
+      "title": "Same question, but the chunk also draws on a lapsed procedure: the worse state wins",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "chunk-mixed-14": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "chunk-mixed-14": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "LN-15",
+      "title": "Past-period question about a superseded summary built on a Blocked source (finding F-07)",
+      "type": "read",
+      "since": "0.2.1",
+      "python": {
+        "summary-fy25": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "summary-fy25": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "AC-01",
+      "title": "Action resting on a read that is still current",
+      "type": "action",
+      "since": "0.2.1",
+      "python": "ALLOW",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "AC-02",
+      "title": "Source retired between the read and the action (reported by Kaushal Khodifad)",
+      "type": "action",
+      "since": "0.2.1",
+      "python": "STALE_SOURCE",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "AC-03",
+      "title": "Source replaced by a new version after the read",
+      "type": "action",
+      "since": "0.2.1",
+      "python": "STALE_SOURCE",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "AC-04",
+      "title": "Source blocked without a version or epoch change",
+      "type": "action",
+      "since": "0.2.1",
+      "python": "STALE_SOURCE",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "AC-05",
+      "title": "Action declared as resting on sources, none supplied",
+      "type": "action",
+      "since": "0.2.1",
+      "python": "STALE_SOURCE",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
     }
   ]
 }

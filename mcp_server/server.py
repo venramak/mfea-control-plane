@@ -3,7 +3,7 @@
   mfea_find     list candidate assets for a concept, with trust state (no content)
   mfea_read     gate decision for each asset; content and a context packet only on ALLOW
   mfea_explain  why a read was refused, who can fix it, and the readable successor if any
-  mfea_act      governed action check (declared, tier, auto-limit, idempotency)
+  mfea_act      governed action check (declared, tier, auto-limit, idempotency, sources re-checked)
 
 Identity rule (SPEC R-3.2, hard case HC-09): the user and agent identity come from the
 transport's verified token, never from tool arguments. In production this server is an
@@ -87,10 +87,18 @@ def build_server(registry: dict, content: dict[str, str], claims_provider: Calla
                                   "owner", "successor", "resource_version")}
 
     @srv.tool()
-    def mfea_act(action_id: str, params: dict) -> dict:
-        """Check a governed action before the agent takes it."""
-        verdict = gate.check_action(registry["agents"][agent_id], action_id, registry.get("actions", {}), params)
-        _log({"type": "action", "agent": agent_id, "action": action_id, "verdict": verdict, "ts": now()[1]})
+    def mfea_act(action_id: str, params: dict, based_on: list[str] | None = None) -> dict:
+        """Check a governed action just before the agent takes it.
+
+        based_on lists the decision ids of the reads the action rests on. Each source is re-checked
+        now (SPEC R-6.4); an unknown decision id counts as a source that cannot be re-checked.
+        """
+        today, epoch_s = now()
+        relied = [decisions.get(i, {"asset_id": None, "outcome": "DENY"}) for i in (based_on or [])]
+        verdict = gate.check_action(registry["agents"][agent_id], action_id, registry.get("actions", {}), params,
+                                    relied, registry, today)
+        _log({"type": "action", "agent": agent_id, "action": action_id, "based_on": based_on or [],
+              "verdict": verdict, "ts": epoch_s})
         return {"action_id": action_id, "verdict": verdict}
 
     return srv

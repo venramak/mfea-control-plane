@@ -31,7 +31,7 @@ ORDER = [
     # v0.1 decision keeps its outcome and primary reason.
     "EVIDENCE_TYPE_NOT_ALLOWED",
 ]
-SPEC_VERSION = "0.2"
+SPEC_VERSION = "0.2.1"
 EVIDENCE_TYPES = ("observed", "declared", "inferred", "simulated", "synthetic")
 
 
@@ -52,19 +52,95 @@ class Decision:
         return asdict(self)
 
 
+MAX_LINEAGE_DEPTH = 5      # SPEC R-4.2b: hops checked; a longer chain fails closed
+FRESH_RANK = {"Fresh": 0, "Aging": 1, "Stale": 2}
+# R-4.2: "worst" state, most severe last. Superseded is the mildest non-readable state because an
+# as-of question may still read it (R-4.4b); it must never win over Uncertified or Blocked.
+STATE_RANK = {"Certified": 0, "Expiring": 1, "Superseded": 2, "Uncertified": 3, "Blocked": 4}
+
+
+def _own_state(asset: dict, now: str) -> str:
+    state = asset.get("state", "Uncertified")
+    exp = asset.get("certification_expires")
+    if state in READABLE and exp and exp < now:
+        return "Uncertified"
+    return state
+
+
+def lineage(asset: dict, registry: dict) -> tuple[list[dict], bool, bool]:
+    """Sources of a derived item, breadth first, up to MAX_LINEAGE_DEPTH hops.
+
+    Returns (ancestors, a_source_is_missing, chain_too_deep). Cycles are visited once.
+    """
+    assets = registry.get("assets", {})
+    seen: set[str] = set()
+    ancestors: list[dict] = []
+    missing = False
+    frontier = list(asset.get("derived_from", []))
+    depth = 0
+    while frontier:
+        depth += 1
+        if depth > MAX_LINEAGE_DEPTH:
+            return ancestors, missing, any(x not in seen for x in frontier)
+        nxt: list[str] = []
+        for src_id in frontier:
+            if src_id in seen:
+                continue
+            seen.add(src_id)
+            src = assets.get(src_id)
+            if src is None:
+                missing = True
+                continue
+            ancestors.append(src)
+            nxt.extend(src.get("derived_from", []))
+        frontier = nxt
+    return ancestors, missing, False
+
+
 def effective_state(asset: dict, registry: dict, now: str, depth: int = 0) -> str:
     """State after expiry and lineage. Derived items take the worst state of their sources."""
     state = asset.get("state", "Uncertified")
     exp = asset.get("certification_expires")
     if state in READABLE and exp and exp < now:
         state = "Uncertified"          # lapse returns to Uncertified, never Blocked
-    if depth < 5:
-        for src_id in asset.get("derived_from", []):
-            src = registry.get("assets", {}).get(src_id)
-            src_state = "Uncertified" if src is None else effective_state(src, registry, now, depth + 1)
-            if src_state not in READABLE:
-                return src_state if state in READABLE else state
-    return state
+    ancestors, missing, too_deep = lineage(asset, registry)
+    states = [state] + [_own_state(src, now) for src in ancestors]
+    if missing or too_deep:
+        states.append("Uncertified")   # R-4.2b: broken or over-long lineage fails closed
+    bad = [s for s in states if s not in READABLE]
+    if not bad:
+        return state
+    return max(bad, key=lambda s: STATE_RANK.get(s, 4))
+
+
+def effective_restrictions(asset: dict, registry: dict) -> dict:
+    """SPEC R-4.2a (finding F-04): a derived item is at least as restricted as its strictest
+    source on every control, not only trust state. One record, the strictest of the chain."""
+    ancestors, _, _ = lineage(asset, registry)
+    chain = [asset] + ancestors
+
+    def narrowed(key: str):
+        sets = [set(a[key]) for a in chain if a.get(key)]
+        return set.intersection(*sets) if sets else None
+
+    purposes = set(asset.get("purposes", []))
+    for src in ancestors:
+        purposes &= set(src.get("purposes", []))
+    vfs = [a["valid_from"] for a in chain if a.get("valid_from")]
+    vts = [a["valid_to"] for a in chain if a.get("valid_to")]
+    return {
+        "legal_hold": any(a.get("legal_hold") for a in chain),
+        "classification_level": max(LEVEL[a.get("classification", "Restricted")] for a in chain),
+        "purposes": purposes,
+        "jurisdictions": narrowed("jurisdictions"),
+        "allowed_agent_roles": narrowed("allowed_agent_roles"),
+        "allowed_user_roles": narrowed("allowed_user_roles"),
+        "valid_from": max(vfs) if vfs else None,
+        "valid_to": min(vts) if vts else None,
+        "freshness": max((a.get("freshness", "Fresh") for a in chain), key=FRESH_RANK.__getitem__),
+        "evidence_types": {a.get("evidence_type", "observed") for a in chain},
+        "concepts": [a["concept"] for a in chain if a.get("concept")],
+    }
 
 
 def _context_ok(ctx: dict, registry: dict, now_epoch: int) -> bool:
@@ -119,10 +195,11 @@ def decide_read(request: dict, registry: dict | None) -> list[Decision]:
             fails.append("UNKNOWN_ASSET")
             out.append(_finish(asset_id, fails, warnings, None, registry))
             continue
-        if asset.get("legal_hold"):
+        r = effective_restrictions(asset, registry)
+        if r["legal_hold"]:
             fails.append("LEGAL_HOLD")
         state = effective_state(asset, registry, now)
-        vf, vt = asset.get("valid_from"), asset.get("valid_to")
+        vf, vt = r["valid_from"], r["valid_to"]
         as_of = request.get("as_of", now)
         # SPEC R-4.4b (finding F-02): a Superseded version stays the authority for the period it
         # governed. An explicit as-of question inside [valid_from, valid_to] may read it.
@@ -135,29 +212,28 @@ def decide_read(request: dict, registry: dict | None) -> list[Decision]:
             warnings.append("EXPIRING_SOON")
         if (vf and as_of < vf) or (vt and as_of > vt):
             fails.append("OUT_OF_VALIDITY")
-        juris = asset.get("jurisdictions")
+        juris = r["jurisdictions"]
         subj = ctx.get("subject_jurisdiction")
-        if purpose_id not in asset.get("purposes", []) or purpose_id not in agent.get("purposes", []) \
-                or (juris and subj and subj not in juris):
+        if purpose_id not in r["purposes"] or purpose_id not in agent.get("purposes", []) \
+                or (juris is not None and subj and subj not in juris):
             fails.append("PURPOSE_NOT_ALLOWED")
-        roles = asset.get("allowed_agent_roles")
-        if roles and agent.get("role") not in roles:
+        roles = r["allowed_agent_roles"]
+        if roles is not None and agent.get("role") not in roles:
             fails.append("AGENT_NOT_ALLOWED")
-        uroles = asset.get("allowed_user_roles")
-        cls = LEVEL[asset.get("classification", "Restricted")]
+        uroles = r["allowed_user_roles"]
+        cls = r["classification_level"]
         user_level = LEVEL.get(user.get("clearance", "Public"), 0)
         agent_level = LEVEL.get(agent.get("clearance", "Public"), 0)
-        if (uroles and user.get("role") not in uroles) or cls > user_level:
+        if (uroles is not None and user.get("role") not in uroles) or cls > user_level:
             fails.append("USER_NOT_ALLOWED")
         if cls > agent_level:
             fails.append("CLEARANCE_INSUFFICIENT")
-        fresh = asset.get("freshness", "Fresh")
+        fresh = r["freshness"]
         if fresh == "Stale" and purpose.get("time_sensitive"):
             fails.append("STALE_FOR_PURPOSE")
         elif fresh in ("Aging", "Stale"):
             warnings.append("FRESHNESS_" + fresh.upper())
-        concept = concepts.get(asset.get("concept"), {})
-        if concept.get("contested"):
+        if any(concepts.get(c, {}).get("contested") for c in r["concepts"]):
             if purpose.get("merges_definitions") or purpose.get("high_risk"):
                 fails.append("CONCEPT_CONTESTED")
             else:
@@ -165,7 +241,7 @@ def decide_read(request: dict, registry: dict | None) -> list[Decision]:
         # R-12.2 evidence type: simulated, synthetic or inferred content never stands in for
         # observed fact where the purpose says so.
         allowed_ev = purpose.get("allowed_evidence")
-        if allowed_ev and asset.get("evidence_type", "observed") not in allowed_ev:
+        if allowed_ev and not r["evidence_types"] <= set(allowed_ev):
             fails.append("EVIDENCE_TYPE_NOT_ALLOWED")
         out.append(_finish(asset_id, fails, warnings, asset, registry, state))
     return out
@@ -215,8 +291,14 @@ def check_grant(parent: dict, child: dict) -> str:
     return "OK"
 
 
-def check_action(agent: dict, action_id: str, actions: dict, params: dict | None = None) -> str:
-    """Governed action: declared, preconditions checked, autonomy tier respected."""
+def check_action(agent: dict, action_id: str, actions: dict, params: dict | None = None,
+                 relied_on: list | None = None, registry: dict | None = None, now: str | None = None) -> str:
+    """Governed action: declared, preconditions checked, autonomy tier respected.
+
+    SPEC R-6.4 (finding F-05): an action that rests on earlier reads re-checks every source just
+    before effect. Each relied-on decision must still match the source's version and the policy
+    epoch, and the source must still be readable; otherwise STALE_SOURCE.
+    """
     action = actions.get(action_id)
     if action is None:
         return "ACTION_NOT_DECLARED"
@@ -230,6 +312,15 @@ def check_action(agent: dict, action_id: str, actions: dict, params: dict | None
         return "NEEDS_CONFIRMATION"
     if not params or not params.get("idempotency_key"):
         return "IDEMPOTENCY_KEY_MISSING"
+    # v0.2.1: appended after the v0.2 checks, so earlier action cases keep their result.
+    if action.get("requires_sources") and not relied_on:
+        return "STALE_SOURCE"
+    for d in relied_on or []:
+        current = ((registry or {}).get("assets") or {}).get(d.get("asset_id"))
+        if current is None or verify_at_enforcement(d, current, (registry or {}).get("epoch")) != "ALLOW":
+            return "STALE_SOURCE"
+        if effective_state(current, registry, now or "") not in READABLE:
+            return "STALE_SOURCE"
     return "ALLOW"
 
 

@@ -1,0 +1,38 @@
+name: Submit a test case
+description: A case in the conformance format that the current gate gets wrong.
+title: "Case: "
+labels: ["test-case", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cases use the format of `conformance/cases.yaml`: a patch to the base registry and request, and the expected decision.
+        A case that fails on the current gate is a finding. A case that passes is still welcome as extra coverage.
+  - type: textarea
+    id: story
+    attributes:
+      label: The situation in one or two sentences
+    validations:
+      required: true
+  - type: textarea
+    id: yaml
+    attributes:
+      label: The case
+      render: yaml
+      placeholder: |
+        - {id: NEW-01, title: "Chunk of a contract on legal hold",
+           registry: {assets: {my-chunk: {type: chunk, state: Certified, version: c1, derived_from: [held-contract],
+                                          purposes: [answer_policy_question], classification: Internal, owner: legal-owner}}},
+           request: {assets: [my-chunk]},
+           expect: {my-chunk: {outcome: DENY, primary_reason: LEGAL_HOLD}}}
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What the current gate returns
+      description: Paste the output of `python conformance/run.py` for your case, or say "not run".
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you?

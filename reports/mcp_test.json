@@ -32,6 +32,14 @@
     "pass": true
   },
   {
+    "check": "action on a current source allowed",
+    "pass": true
+  },
+  {
+    "check": "action on a source retired after the read refused",
+    "pass": true
+  },
+  {
     "check": "no identity/claims argument in tool schema",
     "pass": true
   },

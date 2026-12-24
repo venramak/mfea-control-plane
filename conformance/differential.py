@@ -34,6 +34,12 @@ def main():
             if rng.random() < .15: x["freshness"] = rng.choice(["Fresh", "Aging", "Stale"])
             if rng.random() < .1: x["evidence_type"] = rng.choice(["observed", "simulated", "synthetic"])
             if rng.random() < .1: x["legal_hold"] = True
+            # v0.2.1: random lineage and source-level controls, so inheritance is exercised
+            if rng.random() < .25: x["derived_from"] = rng.sample(assets, rng.choice([1, 1, 2]))
+            if rng.random() < .08: x["jurisdictions"] = rng.sample(["IN", "EU", "US"], rng.choice([1, 2]))
+            if rng.random() < .06: x["allowed_agent_roles"] = rng.sample(["assistant", "finance-bot"], 1)
+            if rng.random() < .06: x["allowed_user_roles"] = rng.sample(["employee", "hr_head"], 1)
+            if rng.random() < .06: x["valid_from"], x["valid_to"] = rng.choice([("2025-04-01", "2026-03-31"), ("2026-04-01", "2027-03-31")])
         ag = reg["agents"]["hr-assistant"]
         if rng.random() < .2: ag["clearance"] = rng.choice(cls)
         if rng.random() < .1: ag["certification_expires"] = rng.choice(["2026-12-01", "2027-06-30"])
@@ -42,6 +48,7 @@ def main():
             if rng.random() < .15: p["allowed_evidence"] = rng.sample(["observed", "declared", "simulated", "synthetic"], 2)
             if rng.random() < .15: p["time_sensitive"] = rng.random() < .5
         req = copy.deepcopy(s["base_request"]); req["purpose"] = rng.choice(purposes); req["assets"] = rng.sample(assets, 3)
+        if rng.random() < .2: req.setdefault("context", {})["subject_jurisdiction"] = rng.choice(["IN", "EU"])
         if rng.random() < .3: req["as_of"] = rng.choice(["2024-10-01", "2026-01-15", "2026-12-22"])
         if rng.random() < .1: req["agent_definition_hash"] = rng.choice(["h1", "h2"])
         c = req["context"]["claims"]; r = rng.random()

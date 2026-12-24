@@ -1,0 +1,45 @@
+name: Report a gap
+description: The gate gets something wrong, or the spec doesn't cover a case. No code needed.
+title: "Gap: "
+labels: ["gap-report", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. You don't need to be sure; "I think this might be wrong" is a good report.
+        **If this could expose data in a system that is already running, don't post it here.** Use the Security tab → Report a vulnerability.
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try?
+      description: The situation, in plain words. For example, "a chunk of a contract that is on legal hold".
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What did the gate do (or what would it do)?
+    validations:
+      required: true
+  - type: textarea
+    id: should
+    attributes:
+      label: What should it have done, and why?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it?
+      options:
+        - Reading the spec or whitepaper
+        - Running the kit or the demo
+        - In a real system
+        - Thinking it through
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: How should we credit you?
+      description: Your name as you'd like it in FINDINGS.md and the changelog, or "anonymous".

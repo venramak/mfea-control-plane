@@ -1,4 +1,4 @@
-// MFEA reference gate, JavaScript port (spec v0.2). Same rules as mfea/gate.py and policy/mfea.rego.
+// MFEA reference gate, JavaScript port (spec v0.2.1). Same rules as mfea/gate.py and policy/mfea.rego.
 const MFEA = (() => {
   const READABLE = new Set(["Certified", "Expiring"]);
   const LEVEL = { Public: 0, Internal: 1, Confidential: 2, Restricted: 3 };
@@ -8,18 +8,65 @@ const MFEA = (() => {
   const lvl = (c, d) => LEVEL[c ?? d] ?? 0;
   const has = (arr, x) => (arr || []).includes(x);
 
-  function effectiveState(asset, reg, now, depth = 0) {
+  const MAX_LINEAGE_DEPTH = 5; // SPEC R-4.2b: a longer chain fails closed
+  const FRESH_RANK = { Fresh: 0, Aging: 1, Stale: 2 };
+  // R-4.2 "worst" state; Superseded is mildest so it never hides Uncertified or Blocked (R-4.4b).
+  const STATE_RANK = { Certified: 0, Expiring: 1, Superseded: 2, Uncertified: 3, Blocked: 4 };
+  function ownState(a, now) {
+    const s = a.state || "Uncertified";
+    return READABLE.has(s) && a.certification_expires && a.certification_expires < now ? "Uncertified" : s;
+  }
+  function lineage(asset, reg) {
+    const assets = reg.assets || {}, seen = new Set(), ancestors = [];
+    let missing = false, frontier = [...(asset.derived_from || [])], depth = 0;
+    while (frontier.length) {
+      depth++;
+      if (depth > MAX_LINEAGE_DEPTH) return [ancestors, missing, frontier.some(x => !seen.has(x))];
+      const nxt = [];
+      for (const id of frontier) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const src = assets[id];
+        if (!src) { missing = true; continue; }
+        ancestors.push(src); nxt.push(...(src.derived_from || []));
+      }
+      frontier = nxt;
+    }
+    return [ancestors, missing, false];
+  }
+  function effectiveState(asset, reg, now) {
     let state = asset.state || "Uncertified";
     const exp = asset.certification_expires;
     if (READABLE.has(state) && exp && exp < now) state = "Uncertified";
-    if (depth < 5) {
-      for (const id of asset.derived_from || []) {
-        const src = (reg.assets || {})[id];
-        const s = src ? effectiveState(src, reg, now, depth + 1) : "Uncertified";
-        if (!READABLE.has(s)) return READABLE.has(state) ? s : state;
-      }
-    }
-    return state;
+    const [anc, missing, tooDeep] = lineage(asset, reg);
+    const states = [state, ...anc.map(s => ownState(s, now))];
+    if (missing || tooDeep) states.push("Uncertified");
+    const bad = states.filter(s => !READABLE.has(s));
+    if (!bad.length) return state;
+    return bad.reduce((w, s) => ((STATE_RANK[s] ?? 4) > (STATE_RANK[w] ?? 4) ? s : w));
+  }
+  // SPEC R-4.2a (finding F-04): the strictest value along the chain, for every control.
+  function effectiveRestrictions(asset, reg) {
+    const [anc] = lineage(asset, reg), chain = [asset, ...anc];
+    const narrowed = key => {
+      const sets = chain.filter(a => a[key] && a[key].length).map(a => new Set(a[key]));
+      return sets.length ? sets.reduce((x, y) => new Set([...x].filter(v => y.has(v)))) : null;
+    };
+    let purposes = new Set(asset.purposes || []);
+    for (const s of anc) purposes = new Set([...purposes].filter(p => (s.purposes || []).includes(p)));
+    const vfs = chain.map(a => a.valid_from).filter(Boolean), vts = chain.map(a => a.valid_to).filter(Boolean);
+    let fresh = "Fresh";
+    for (const a of chain) { const f = a.freshness || "Fresh"; if (FRESH_RANK[f] > FRESH_RANK[fresh]) fresh = f; }
+    return {
+      legal_hold: chain.some(a => a.legal_hold),
+      level: Math.max(...chain.map(a => LEVEL[a.classification ?? "Restricted"])),
+      purposes, jurisdictions: narrowed("jurisdictions"),
+      agent_roles: narrowed("allowed_agent_roles"), user_roles: narrowed("allowed_user_roles"),
+      valid_from: vfs.length ? vfs.reduce((x, y) => (y > x ? y : x)) : null,
+      valid_to: vts.length ? vts.reduce((x, y) => (y < x ? y : x)) : null,
+      freshness: fresh, evidence: new Set(chain.map(a => a.evidence_type || "observed")),
+      concepts: chain.map(a => a.concept).filter(Boolean),
+    };
   }
 
   function contextOk(ctx, reg, nowEpoch) {
@@ -49,31 +96,30 @@ const MFEA = (() => {
       const fails = [...common], warnings = [];
       const asset = (reg.assets || {})[id];
       if (!asset) { fails.push("UNKNOWN_ASSET"); return finish(id, fails, warnings, null, reg, null); }
-      if (asset.legal_hold) fails.push("LEGAL_HOLD");
+      const r = effectiveRestrictions(asset, reg);
+      if (r.legal_hold) fails.push("LEGAL_HOLD");
       const state = effectiveState(asset, reg, now);
-      const vf = asset.valid_from, vt = asset.valid_to, asOf = req.as_of ?? now;
+      const vf = r.valid_from, vt = r.valid_to, asOf = req.as_of ?? now;
       const historical = state === "Superseded" && "as_of" in req && req.as_of != null && vf && vt && vf <= asOf && asOf <= vt;
       if (!READABLE.has(state) && !historical) fails.push("NOT_READABLE_STATE");
       else if (historical) warnings.push("HISTORICAL_VERSION");
       else if (state === "Expiring") warnings.push("EXPIRING_SOON");
       if ((vf && asOf < vf) || (vt && asOf > vt)) fails.push("OUT_OF_VALIDITY");
-      const juris = asset.jurisdictions, subj = ctx.subject_jurisdiction;
-      if (!has(asset.purposes, pid) || !has(agent.purposes, pid) || (juris && juris.length && subj && !juris.includes(subj))) fails.push("PURPOSE_NOT_ALLOWED");
-      const roles = asset.allowed_agent_roles;
-      if (roles && roles.length && !roles.includes(agent.role)) fails.push("AGENT_NOT_ALLOWED");
-      const uroles = asset.allowed_user_roles, cls = lvl(asset.classification, "Restricted");
-      if ((uroles && uroles.length && !uroles.includes(user.role)) || cls > lvl(user.clearance, "Public")) fails.push("USER_NOT_ALLOWED");
+      const juris = r.jurisdictions, subj = ctx.subject_jurisdiction;
+      if (!r.purposes.has(pid) || !has(agent.purposes, pid) || (juris && subj && !juris.has(subj))) fails.push("PURPOSE_NOT_ALLOWED");
+      if (r.agent_roles && !r.agent_roles.has(agent.role)) fails.push("AGENT_NOT_ALLOWED");
+      const cls = r.level;
+      if ((r.user_roles && !r.user_roles.has(user.role)) || cls > lvl(user.clearance, "Public")) fails.push("USER_NOT_ALLOWED");
       if (cls > lvl(agent.clearance, "Public")) fails.push("CLEARANCE_INSUFFICIENT");
-      const fresh = asset.freshness || "Fresh";
+      const fresh = r.freshness;
       if (fresh === "Stale" && purpose.time_sensitive) fails.push("STALE_FOR_PURPOSE");
       else if (fresh === "Aging" || fresh === "Stale") warnings.push("FRESHNESS_" + fresh.toUpperCase());
-      const concept = concepts[asset.concept] || {};
-      if (concept.contested) {
+      if (r.concepts.some(c => (concepts[c] || {}).contested)) {
         if (purpose.merges_definitions || purpose.high_risk) fails.push("CONCEPT_CONTESTED");
         else warnings.push("CONTESTED");
       }
       const ev = purpose.allowed_evidence;
-      if (ev && ev.length && !ev.includes(asset.evidence_type || "observed")) fails.push("EVIDENCE_TYPE_NOT_ALLOWED");
+      if (ev && ev.length && [...r.evidence].some(e => !ev.includes(e))) fails.push("EVIDENCE_TYPE_NOT_ALLOWED");
       return finish(id, fails, warnings, asset, reg, state);
     });
   }
@@ -103,7 +149,7 @@ const MFEA = (() => {
     for (let i = 1; i < chain.length; i++) if (checkGrant(chain[i - 1], chain[i]) !== "OK") return "GRANT_INVALID";
     return "OK";
   }
-  function checkAction(agent, id, actions, params) {
+  function checkAction(agent, id, actions, params, reliedOn, reg, now) {
     const a = (actions || {})[id];
     if (!a) return "ACTION_NOT_DECLARED";
     if (!has(agent.actions, id)) return "ACTION_NOT_ALLOWED";
@@ -111,6 +157,13 @@ const MFEA = (() => {
     if (params && a.auto_limit != null && (params.amount || 0) > a.auto_limit) return "NEEDS_CONFIRMATION";
     if (tiers[agent.autonomy_tier || "suggest"] < tiers[a.requires_tier || "act"]) return "NEEDS_CONFIRMATION";
     if (!params || !params.idempotency_key) return "IDEMPOTENCY_KEY_MISSING";
+    // SPEC R-6.4 (finding F-05): re-check every relied-on source just before effect.
+    if (a.requires_sources && !(reliedOn && reliedOn.length)) return "STALE_SOURCE";
+    for (const d of reliedOn || []) {
+      const cur = ((reg || {}).assets || {})[d.asset_id];
+      if (!cur || verifyAtEnforcement(d, cur, (reg || {}).epoch) !== "ALLOW") return "STALE_SOURCE";
+      if (!READABLE.has(effectiveState(cur, reg, now || ""))) return "STALE_SOURCE";
+    }
     return "ALLOW";
   }
   function checkModelRelease(model, reg) {
@@ -151,7 +204,7 @@ const MFEA = (() => {
       lease: () => checkLease(c.decision, now, c.current_asset, c.current_epoch),
       grant: () => checkGrant(c.parent, c.child),
       chain: () => checkDelegationChain(c.chain, c.max_depth ?? 3),
-      action: () => checkAction(reg.agents["hr-assistant"], c.action, reg.actions, c.params),
+      action: () => checkAction(reg.agents["hr-assistant"], c.action, reg.actions, c.params, c.relied_on, reg, spec.base_request.now),
       model: () => checkModelRelease(c.model, reg),
       offline: () => checkOfflineBundle(c.bundle, now),
     }[type];
@@ -159,7 +212,7 @@ const MFEA = (() => {
     return { pass: got === c.expect, problems: got === c.expect ? [] : [`got ${got}, expected ${c.expect}`], got };
   }
 
-  return { READABLE, LEVEL, ORDER, effectiveState, decideRead, verifyAtEnforcement, checkLease, checkGrant,
+  return { READABLE, LEVEL, ORDER, lineage, effectiveState, decideRead, verifyAtEnforcement, checkLease, checkGrant,
     checkDelegationChain, checkAction, checkModelRelease, checkOfflineBundle, merge, runCase };
 })();
 if (typeof module !== "undefined") module.exports = MFEA;

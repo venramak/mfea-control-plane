@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MFEA gate demo</title>
-<meta name="claude:search" content="An interactive demonstration of the MFEA pre-read gate, which decides whether an AI agent, acting for a user, may read a piece of enterprise data for a purpose now. Pick a scenario such as a stale price list or a superseded policy, watch fourteen checks run in a fixed order, and see the reason and who can fix it. A verification tab runs all sixty conformance cases in the browser. Also called a policy decision playground or governance gate simulator.">
+<meta name="claude:search" content="An interactive demonstration of the MFEA pre-read gate, which decides whether an AI agent, acting for a user, may read a piece of enterprise data for a purpose now. Pick a scenario such as a stale price list or a superseded policy, watch fourteen checks run in a fixed order, and see the reason and who can fix it. A verification tab runs all eighty-five conformance cases in the browser. Also called a policy decision playground or governance gate simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -223,10 +223,10 @@ footer{font-size:13px;color:var(--mute)}
     <li>That a model forgets what is already in its weights.</li></ul></div>
   </div>
   <p style="margin-top:24px;max-width:72ch">This page is a demonstration of the specification in the whitepaper <i>Governing Enterprise Data for AI Agents: MFEA 2.0</i>. It shows that the decision can be stated exactly and checked; it is not evidence that the model reduces harm in an organisation. That needs the pre-registered pilot described in the paper.</p>
-  <div class="links"><span>Whitepaper: <a href="https://doi.org/10.5281/zenodo.25555835">doi.org/10.5281/zenodo.25555835</a></span><span>Open kit (spec, gates, MCP server, study files): <a href="https://github.com/venramak/mfea-control-plane">github.com/venramak/mfea-control-plane</a></span><span>Code: Apache-2.0</span></div>
+  <div class="links"><span>Whitepaper: <a href="https://doi.org/10.5281/zenodo.25555834">doi.org/10.5281/zenodo.25555834</a></span><span>Found a gap? <a href="https://github.com/venramak/mfea-control-plane/blob/main/CONTRIBUTING.md">Report it</a></span><span>Open kit (spec, gates, MCP server, study files): <a href="https://github.com/venramak/mfea-control-plane">github.com/venramak/mfea-control-plane</a></span><span>Code: Apache-2.0</span></div>
  </div>
 </section>
-<footer class="band" style="padding-block:18px"><div class="wrap">MFEA 2.0 gate demo · specification v0.2 · runs entirely in your browser; nothing is sent anywhere.</div></footer>
+<footer class="band" style="padding-block:18px"><div class="wrap">MFEA 2.0 gate demo · specification v0.2.1 · runs entirely in your browser; nothing is sent anywhere.</div></footer>
 
 <script id="cases" type="application/json">/*CASES*/</script>
 <script>
@@ -243,8 +243,8 @@ const CHECKS = {
  CONTEXT_UNVERIFIED:["Signed identity verified","Who the user is comes from a signed claim, never from the prompt."],
  AGENT_NOT_CERTIFIED:["Agent itself certified","The agent's own certification is current and its definition unchanged."],
  UNKNOWN_ASSET:["Asset is registered","Unregistered content is never served."],
- LEGAL_HOLD:["No legal hold","A hold refuses reads whatever the state."],
- NOT_READABLE_STATE:["Trust state readable","Only Certified or Expiring; derived items take the worst state of their sources."],
+ LEGAL_HOLD:["No legal hold","A hold refuses reads whatever the state, including a hold on any source a chunk came from."],
+ NOT_READABLE_STATE:["Trust state readable","Only Certified or Expiring. Chunks and memories also carry every restriction of their sources."],
  OUT_OF_VALIDITY:["Valid for the date asked","Effective-dated rules apply only inside their period."],
  PURPOSE_NOT_ALLOWED:["Purpose allowed","On the asset's policy, on the agent's card, and lawful where the person is."],
  AGENT_NOT_ALLOWED:["Agent role allowed","Some assets name the agent roles that may read them."],
@@ -286,6 +286,8 @@ const SCEN = [
  ["EX-01","A procedure whose certification lapsed last month"],
  ["EX-02","Superseded rates whose replacement was withdrawn"],
  ["EX-03","A contract under legal hold"],
+ ["LN-01","A chunk of that contract, labelled as fine (fixed in v0.2.1)"],
+ ["LN-02","A chunk of restricted pay bands, labelled Internal (fixed in v0.2.1)"],
  ["EX-06","Two definitions of 'active customer', merged into a KPI"],
  ["EX-21","A question about last year, answered from last year's policy"],
  ["FX-01","An agent that rewrote its own prompt"],
@@ -403,7 +405,7 @@ function lease(){
 ["held","withdrawn"].forEach(id => $(id).addEventListener("input", lease));
 
 // ---- verify ----
-const GROUPS = [["all","All"],["HC","Hard cases"],["EX","Extended"],["FX","Version 0.2 extensions"],["HZ","Horizon cases"]];
+const GROUPS = [["all","All"],["HC","Hard cases"],["EX","Extended"],["FX","Version 0.2 extensions"],["HZ","Horizon cases"],["LN","v0.2.1: chunks and lineage"],["AC","v0.2.1: actions re-check sources"]];
 let results = null, group = "all";
 function runAll(){
   results = S.cases.map(c => ({c, r: MFEA.runCase(S, c)}));

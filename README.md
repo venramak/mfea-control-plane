@@ -1,4 +1,4 @@
-# MFEA Control Plane Kit v0.2
+# MFEA Control Plane Kit v0.2.1
 
 **An open specification and a runnable kit for one decision: may this AI agent, acting for this user, use this data, for this purpose, now?**
 
@@ -6,17 +6,20 @@ Most enterprise AI failures in production are not model failures. The agent answ
 
 It is an invitation. Take it, run it against your own catalog and agents, break it, and publish what you find.
 
+> **Found a gap?** [Report it](../../issues/new?template=gap_report.yml), no code needed. Two of the seven gaps fixed so far were reported in public within two days of publication, and are credited in [`FINDINGS.md`](FINDINGS.md). How it works: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## What is in the box
 
 | Folder | What it is |
 | --- | --- |
 | `SPEC.md` | Normative spec: prerequisites, records, the read decision and its fixed check order, enforcement, actions, models, the MCP binding, conformance levels, catalog mapping |
-| `demo/` | Interactive demo: one self-contained page running the gate in the browser, with all 60 cases. Open `demo/index.html`, or serve it with GitHub Pages |
+| `demo/` | Interactive demo: one self-contained page running the gate in the browser, with all 85 cases. Live at https://mfea-control-plane-demo.vercel.app, or open `demo/index.html` |
 | `docs/` | The whitepaper (PDF) and the two-page brief |
 | `mfea/gate.py` | Reference gate in Python (no dependencies) |
 | `policy/mfea.rego` | The same read decision in Open Policy Agent (Rego v1) |
 | `demo/gate.js` | The same decision in JavaScript, checked against Python on 15,000 random decisions (`conformance/differential.py`) |
-| `conformance/` | 60 cases: the 12 hard cases, 33 more from v0.1, 11 for the v0.2 extensions and 4 horizon cases; a runner that checks both implementations and backward compatibility; a mutation test |
+| `tools/rego_differential.py` | Rego vs Python on random requests with deep lineage (slower; run after changing a gate) |
+| `conformance/` | 85 cases: the 12 hard cases, 33 more from v0.1, 11 for the v0.2 extensions, 4 horizon cases and 25 for v0.2.1 (lineage and action re-checks); a runner that checks both implementations and backward compatibility; a mutation test with 49 seeded faults |
 | `schemas/` | JSON Schemas: asset, concept, agent card, model profile, request, decision, context packet |
 | `mcp_server/` | MCP binding with four tools (`mfea_find`, `mfea_read`, `mfea_explain`, `mfea_act`) and an end-to-end test |
 | `competency/` | The 15 competency questions as SQL over a relational version of the core ontology |
@@ -33,7 +36,7 @@ It is an invitation. Take it, run it against your own catalog and agents, break 
     pip install -r requirements.txt      # plus the OPA binary on PATH
     make check
 
-Expected: 60/60 cases (39 read cases on both implementations), 45/45 v0.1 cases unchanged, 33/33 mutants caught, 0 mismatches between Python and JavaScript on 15,000 random decisions, 15/15 competency questions, 10/10 MCP checks.
+Expected: 85/85 cases (59 read cases on both implementations), 45/45 v0.1 cases unchanged, 49/49 mutants caught, 0 mismatches between Python and JavaScript on 15,000 random decisions, 15/15 competency questions, 12/12 MCP checks.
 
 ## Start in your organisation (Level 1, shadow mode)
 
@@ -49,7 +52,7 @@ It claims that a fixed model given governed inputs answers from fewer unsafe sou
 
 ## Cite and contribute
 
-The whitepaper: Rao, V. (2026). *Governing Enterprise Data for AI Agents: A Metadata-First Operating Model (MFEA 2.0)*, v1.0. Zenodo. https://doi.org/10.5281/zenodo.25555835
+The whitepaper: Rao, V. (2026). *Governing Enterprise Data for AI Agents: A Metadata-First Operating Model (MFEA 2.0)*. Zenodo. https://doi.org/10.5281/zenodo.25555834 (all versions; v1.0 is https://doi.org/10.5281/zenodo.25555835)
 
 
-See `CITATION.cff` and `CONTRIBUTING.md`. The most useful contribution is a replication; the second most useful is a hard case the gate gets wrong.
+See `CITATION.cff`, `CONTRIBUTING.md`, `FINDINGS.md` and `GOVERNANCE.md`. The most useful contribution is a replication; the second most useful is a hard case the gate gets wrong.

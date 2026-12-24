@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use or replicate this kit, please cite it as below."
 title: "MFEA Control Plane Kit: specification, reference gate and evaluation protocol"
-version: 0.2.0
-date-released: 2026-12-23
+version: 0.2.1
+date-released: 2026-12-24
 license: Apache-2.0
 authors:
   - family-names: Rao
@@ -17,5 +17,5 @@ references:
   - type: report
     title: "Governing Enterprise Data for AI Agents: A Metadata-First Operating Model (MFEA 2.0)"
     authors: [{family-names: Rao, given-names: Venkat}]
-    doi: "10.5281/zenodo.25555835"
+    doi: "10.5281/zenodo.25555834"
     year: 2026

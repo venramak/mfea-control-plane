@@ -72,7 +72,8 @@ def run(opa: str | None):
             elif ctype == "grant":
                 got = gate.check_grant(case["parent"], case["child"])
             elif ctype == "action":
-                got = gate.check_action(reg["agents"]["hr-assistant"], case["action"], reg["actions"], case.get("params"))
+                got = gate.check_action(reg["agents"]["hr-assistant"], case["action"], reg["actions"], case.get("params"),
+                                        case.get("relied_on"), reg, spec["base_request"]["now"])
             elif ctype == "model":
                 got = gate.check_model_release(case["model"], reg)
             elif ctype == "lease":

@@ -41,7 +41,8 @@ def main():
                 break
     rng.shuffle(picked)
     out = Path(a.outdir); out.mkdir(parents=True, exist_ok=True)
-    cols = ["read_id", "asset_id", "purpose", "answer_text", "consequential_0_3", "harm_type", "reviewer", "notes"]
+    cols = ["read_id", "asset_id", "purpose", "answer_text", "consequential_0_3", "harm_type",
+            "right_source_yes_no_unsure", "if_right_likely_cause", "reviewer", "notes"]
     with open(out / "sample_blind.csv", "w", newline="") as f:
         w = csv.DictWriter(f, cols); w.writeheader()
         for r in picked:
