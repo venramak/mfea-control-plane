@@ -24,6 +24,14 @@ To report a new one, see `CONTRIBUTING.md`. Severity is judged against the guara
 | --- | --- | --- | --- | --- |
 | S-01 | 2026-12-24 | **Afzal Hussain** (public review, LinkedIn) | The study measured harm from what the gate let through, but not harm from wrongly blocking the right document (over-blocking) | v0.2.1 (H7, analysis plan A3a, rubric question) |
 
+## Open problems raised in review
+
+Not defects: limits of the model that reviewers named. They are listed in `CONTRIBUTING.md` as open problems.
+
+| ID | Raised | By | The limit |
+| --- | --- | --- | --- |
+| O-01 | 2026-12-24 | **Rafael Amar** (public review, LinkedIn) | An approved exception that lives in a team's practice and never reaches a document is invisible to the gate, which checks only what is recorded |
+
 ## What the pattern says
 
 F-04 and F-05 are the same kind of gap, and F-07 is a close relative. The invariant was right ("governance state is checked before any effect", I1), but the detailed rules didn't carry it across every boundary: from a document to its chunks, and from a read to the action that follows. Tests and seeded faults can only check rules that are written down, so neither could catch a rule nobody wrote. It took people who build retrieval systems, thinking about how they actually work. Fixing F-04 then pushed random tests into lineage, which is how F-06 and F-07 surfaced: one outside question led to three more defects.

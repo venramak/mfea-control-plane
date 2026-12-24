@@ -43,6 +43,7 @@ These are not solved, and contributions are especially welcome:
 - **Wrong labels.** The gate enforces whatever the catalog says. How do you detect that a classification, owner or expiry date is wrong before it causes a wrong refusal or a leak?
 - **Rubber-stamp renewal.** Trust expires unless renewed, but an owner of hundreds of assets can renew them all in one click. How do you tell a real review from a careless one?
 - **Combining allowed pieces.** Several agents, each reading only what it may, can together infer what none of them may see. A per-read gate cannot detect that.
+- **Exceptions that never reach a document.** Teams often follow an approved exception that was never written into the official policy. The gate can only check what is recorded, so that practice is invisible to it. How do you surface those exceptions and turn them into records with an owner, a scope and an expiry? (Raised in public review by Rafael Amar.)
 - **Cost and speed.** No measured figures yet for labelling a real corpus or for the delay a check adds to each read.
 
 ## How changes are decided
