@@ -23,6 +23,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from mfea import gate  # noqa: E402
+from mfea import store as store_mod  # noqa: E402
 
 
 def merge(base, patch):
@@ -42,10 +43,53 @@ def opa_decide(opa: str, request: dict, registry: dict | None) -> list[dict]:
     return json.loads(res.stdout)["result"][0]["expressions"][0]["value"]
 
 
+def run_store_case(spec, case, reg):
+    """F-08 and replay: decide, change metadata through the reference store, then check the cached
+    decision, a fresh decision and (for replay) a decision replayed at the original epoch."""
+    st = store_mod.MetadataStore(reg, gate)
+    req = merge(spec["base_request"], case.get("request", {}))
+    req["assets"] = [case["asset"]]
+    d0 = asdict(st.decide(req)[0])
+    for step in case["steps"]:
+        st.update(step.get("kind", "assets"), step["key"], step["set"])
+    got = {"epoch_moved": st.epoch != d0["epoch"],
+           "cached": gate.verify_at_enforcement(d0, st.registry["assets"].get(case["asset"], {}), st.epoch),
+           "fresh": st.decide(req)[0].primary_reason}
+    if case["type"] == "replay":
+        got["replay"] = st.replay(d0, req).primary_reason
+    return {k: got[k] for k in case["expect"]}
+
+
+def run_reuse_case(spec, case, reg):
+    """F-09: reuse of held content in an answer, an action or a handoff. The decision is made on the
+    base registry; the case's registry patch is the state at the moment of reuse."""
+    req = merge(spec["base_request"], case.get("request", {}))
+    decision = None
+    if not case.get("no_decision"):
+        base = copy.deepcopy(spec["base_registry"])
+        r0 = dict(req); r0["assets"] = [case["asset"]]
+        decision = asdict(gate.decide_read(r0, base)[0])
+        decision["lease_expires_epoch"] = case.get("lease_expires_epoch", spec["base_request"]["now_epoch"] + 3600)
+    return gate.check_reuse(decision, spec["base_request"]["now_epoch"], reg["assets"].get(case["asset"]),
+                            reg.get("epoch"), case.get("use", "answer"), case.get("receiver"), reg, req)
+
+
 def run(opa: str | None):
     spec = yaml.safe_load((ROOT / "conformance" / "cases.yaml").read_text())
     rows, ok_all = [], True
     for case in spec["cases"]:
+        try:
+            row = _run_case(spec, case, opa)
+        except Exception as e:  # a crash is a failed case (matters for seeded faults)
+            row = {"id": case["id"], "title": case["title"], "type": case.get("type", "read"),
+                   "since": case.get("since", "0.1"), "pass": False, "problems": [f"error: {e!r}"]}
+        ok_all &= row["pass"]
+        rows.append(row)
+    return rows, ok_all
+
+
+def _run_case(spec, case, opa):
+    if True:
         reg = None if case.get("registry_null") else merge(spec["base_registry"], case.get("registry", {}))
         ctype = case.get("type", "read")
         row = {"id": case["id"], "title": case["title"], "type": ctype, "since": case.get("since", "0.1")}
@@ -82,13 +126,15 @@ def run(opa: str | None):
                 got = gate.check_delegation_chain(case["chain"], case.get("max_depth", 3))
             elif ctype == "offline":
                 got = gate.check_offline_bundle(case["bundle"], spec["base_request"]["now_epoch"])
+            elif ctype in ("store", "replay"):
+                got = run_store_case(spec, case, reg)
+            elif ctype == "reuse":
+                got = run_reuse_case(spec, case, reg)
             problems = [] if got == case["expect"] else [f"python={got!r} expected {case['expect']!r}"]
             row["python"], row["rego"] = got, "n/a (Python-only contract in v0.1)"
         row["pass"] = not problems
         row["problems"] = problems
-        ok_all &= row["pass"]
-        rows.append(row)
-    return rows, ok_all
+        return row
 
 
 if __name__ == "__main__":

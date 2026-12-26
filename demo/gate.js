@@ -1,10 +1,11 @@
-// MFEA reference gate, JavaScript port (spec v0.2.1). Same rules as mfea/gate.py and policy/mfea.rego.
+// MFEA reference gate, JavaScript port (spec v0.2.2). Same rules as mfea/gate.py and policy/mfea.rego.
 const MFEA = (() => {
   const READABLE = new Set(["Certified", "Expiring"]);
   const LEVEL = { Public: 0, Internal: 1, Confidential: 2, Restricted: 3 };
   const ORDER = ["GATE_UNAVAILABLE", "CONTEXT_UNVERIFIED", "AGENT_NOT_CERTIFIED", "UNKNOWN_ASSET", "LEGAL_HOLD",
     "NOT_READABLE_STATE", "OUT_OF_VALIDITY", "PURPOSE_NOT_ALLOWED", "AGENT_NOT_ALLOWED", "USER_NOT_ALLOWED",
-    "CLEARANCE_INSUFFICIENT", "STALE_FOR_PURPOSE", "CONCEPT_CONTESTED", "EVIDENCE_TYPE_NOT_ALLOWED"];
+    "CLEARANCE_INSUFFICIENT", "STALE_FOR_PURPOSE", "CONCEPT_CONTESTED", "EVIDENCE_TYPE_NOT_ALLOWED",
+    "OFFICIAL_SOURCE_CONFLICT"]; // v0.2.2 (F-10): appended
   const lvl = (c, d) => LEVEL[c ?? d] ?? 0;
   const has = (arr, x) => (arr || []).includes(x);
 
@@ -100,7 +101,8 @@ const MFEA = (() => {
       if (r.legal_hold) fails.push("LEGAL_HOLD");
       const state = effectiveState(asset, reg, now);
       const vf = r.valid_from, vt = r.valid_to, asOf = req.as_of ?? now;
-      const historical = state === "Superseded" && "as_of" in req && req.as_of != null && vf && vt && vf <= asOf && asOf <= vt;
+      const historical = state === "Superseded" && "as_of" in req && req.as_of != null && vf && vt && vf <= asOf && asOf <= vt
+        && req.as_of_source !== "model"; // R-4.4c (O-02)
       if (!READABLE.has(state) && !historical) fails.push("NOT_READABLE_STATE");
       else if (historical) warnings.push("HISTORICAL_VERSION");
       else if (state === "Expiring") warnings.push("EXPIRING_SOON");
@@ -120,10 +122,55 @@ const MFEA = (() => {
       }
       const ev = purpose.allowed_evidence;
       if (ev && ev.length && [...r.evidence].some(e => !ev.includes(e))) fails.push("EVIDENCE_TYPE_NOT_ALLOWED");
-      return finish(id, fails, warnings, asset, reg, state);
+      if (officialConflict(id, asset, reg, now)) fails.push("OFFICIAL_SOURCE_CONFLICT");
+      const d = finish(id, fails, warnings, asset, reg, state);
+      if ("as_of" in req) { d.as_of = req.as_of; d.as_of_source = req.as_of_source ?? null; }
+      return d;
     });
   }
 
+  // SPEC R-4.10 (finding F-10): exactly one official source per concept and scope.
+  function officialConflict(id, asset, reg, now) {
+    const c = asset.official_for;
+    if (!c) return false;
+    const scope = asset.scope ?? "default", concept = (reg.concepts || {})[c] || {};
+    if (concept.contested) return false;
+    const claimants = Object.entries(reg.assets || {}).filter(([, a]) => a.official_for === c
+      && (a.scope ?? "default") === scope && READABLE.has(ownState(a, now))).map(([k]) => k);
+    if (claimants.length < 2) return false;
+    return ((concept.official || {})[scope] ?? null) !== id;
+  }
+  // SPEC R-12.1a (finding F-09): re-check before every reuse; a handoff gets the receiver's own decision.
+  function checkReuse(d, nowEpoch, cur, epoch, use, receiver, reg, req) {
+    if (!d) return "DENY:NO_DECISION";
+    if (d.outcome !== "ALLOW") return "DENY";
+    if (nowEpoch > Number(d.lease_expires_epoch || 0)) return "DENY:LEASE_EXPIRED";
+    if (!cur) return "DENY:STALE_DECISION";
+    const v = verifyAtEnforcement(d, cur, epoch);
+    if (v !== "ALLOW") return v;
+    if (use === "handoff") {
+      const r = decideRead({ ...(req || {}), agent: receiver, assets: [d.asset_id] }, reg)[0];
+      if (r.outcome !== "ALLOW") return "DENY:" + r.primary_reason;
+    }
+    return "ALLOW";
+  }
+  // Reference metadata store (R-5.2a, R-5.5): every governance change moves the epoch; snapshots replay.
+  const DESCRIPTIVE_FIELDS = new Set(["title", "description", "display_name", "notes", "tags_display"]);
+  function makeStore(registry) {
+    const reg = structuredClone(registry); reg.epoch = reg.epoch ?? 0;
+    const history = { [reg.epoch]: structuredClone(reg) };
+    return {
+      reg, history,
+      update(kind, key, changes) {
+        const rec = ((reg[kind] = reg[kind] || {})[key] = reg[kind][key] || {});
+        let gov = false;
+        for (const [f, v] of Object.entries(changes)) { if (!same(rec[f], v) && !DESCRIPTIVE_FIELDS.has(f)) gov = true; rec[f] = v; }
+        if (gov) { reg.epoch += 1; history[reg.epoch] = structuredClone(reg); }
+        return reg.epoch;
+      },
+      replay(d, req) { return decideRead({ ...req, assets: [d.asset_id] }, history[d.epoch])[0]; },
+    };
+  }
   function finish(id, fails, warnings, asset, reg, state) {
     const f = [...new Set(fails)].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
     let successor = null;
@@ -207,12 +254,33 @@ const MFEA = (() => {
       action: () => checkAction(reg.agents["hr-assistant"], c.action, reg.actions, c.params, c.relied_on, reg, spec.base_request.now),
       model: () => checkModelRelease(c.model, reg),
       offline: () => checkOfflineBundle(c.bundle, now),
+      reuse: () => {
+        const req = merge(spec.base_request, c.request || {});
+        let d = null;
+        if (!c.no_decision) {
+          d = decideRead({ ...req, assets: [c.asset] }, structuredClone(spec.base_registry))[0];
+          d.lease_expires_epoch = c.lease_expires_epoch ?? now + 3600;
+        }
+        return checkReuse(d, now, (reg.assets || {})[c.asset], reg.epoch, c.use || "answer", c.receiver, reg, req);
+      },
     }[type];
+    if (type === "store" || type === "replay") {
+      const st = makeStore(reg), req = { ...merge(spec.base_request, c.request || {}), assets: [c.asset] };
+      const d0 = decideRead(req, st.reg)[0];
+      for (const step of c.steps) st.update(step.kind || "assets", step.key, step.set);
+      const all = { epoch_moved: st.reg.epoch !== d0.epoch,
+        cached: verifyAtEnforcement(d0, st.reg.assets[c.asset] || {}, st.reg.epoch),
+        fresh: decideRead(req, st.reg)[0].primary_reason };
+      if (type === "replay") all.replay = st.replay(d0, req).primary_reason;
+      const got = Object.fromEntries(Object.keys(c.expect).map(k => [k, all[k]]));
+      const ok = same(got, c.expect);
+      return { pass: ok, problems: ok ? [] : [`got ${JSON.stringify(got)}, expected ${JSON.stringify(c.expect)}`], got };
+    }
     const got = fn();
     return { pass: got === c.expect, problems: got === c.expect ? [] : [`got ${got}, expected ${c.expect}`], got };
   }
 
   return { READABLE, LEVEL, ORDER, lineage, effectiveState, decideRead, verifyAtEnforcement, checkLease, checkGrant,
-    checkDelegationChain, checkAction, checkModelRelease, checkOfflineBundle, merge, runCase };
+    checkDelegationChain, checkAction, checkModelRelease, checkOfflineBundle, checkReuse, officialConflict, makeStore, merge, runCase };
 })();
 if (typeof module !== "undefined") module.exports = MFEA;

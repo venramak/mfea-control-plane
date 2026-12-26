@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MFEA gate demo</title>
-<meta name="claude:search" content="An interactive demonstration of the MFEA pre-read gate, which decides whether an AI agent, acting for a user, may read a piece of enterprise data for a purpose now. Pick a scenario such as a stale price list or a superseded policy, watch fourteen checks run in a fixed order, and see the reason and who can fix it. A verification tab runs all eighty-five conformance cases in the browser. Also called a policy decision playground or governance gate simulator.">
+<meta name="claude:search" content="An interactive demonstration of the MFEA pre-read gate, which decides whether an AI agent, acting for a user, may read a piece of enterprise data for a purpose now. Pick a scenario such as a stale price list or a superseded policy, watch fifteen checks run in a fixed order, and see the reason and who can fix it. A verification tab runs all 104 conformance cases in the browser. Also called a policy decision playground or governance gate simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,7 @@ header nav{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:18px;font-size:15
  <div class="wrap">
   <span class="tab">MFEA 2.0 · live demo</span>
   <h1>One decision before every AI read</h1>
-  <p>May this agent, acting for this user, read this data, for this purpose, now? Pick a scenario. The gate runs fourteen checks in a fixed order; the first failure is the reason, and the owner who can fix it is named. Everything runs in your browser.</p>
+  <p>May this agent, acting for this user, read this data, for this purpose, now? Pick a scenario. The gate runs fifteen checks in a fixed order; the first failure is the reason, and the owner who can fix it is named. Everything runs in your browser.</p>
   <nav><a href="#play">Try the gate</a><a href="#beyond">Beyond reads</a><a href="#verify">Verify it yourself</a><a href="#about">What this shows</a></nav>
  </div>
 </header>
@@ -226,7 +226,7 @@ footer{font-size:13px;color:var(--mute)}
   <div class="links"><span>Whitepaper: <a href="https://doi.org/10.5281/zenodo.25555834">doi.org/10.5281/zenodo.25555834</a></span><span>Found a gap? <a href="https://github.com/venramak/mfea-control-plane/blob/main/CONTRIBUTING.md">Report it</a></span><span>Open kit (spec, gates, MCP server, study files): <a href="https://github.com/venramak/mfea-control-plane">github.com/venramak/mfea-control-plane</a></span><span>Code: Apache-2.0</span></div>
  </div>
 </section>
-<footer class="band" style="padding-block:18px"><div class="wrap">MFEA 2.0 gate demo · specification v0.2.1 · runs entirely in your browser; nothing is sent anywhere.</div></footer>
+<footer class="band" style="padding-block:18px"><div class="wrap">MFEA 2.0 gate demo · specification v0.2.2 · runs entirely in your browser; nothing is sent anywhere.</div></footer>
 
 <script id="cases" type="application/json">/*CASES*/</script>
 <script>
@@ -252,7 +252,8 @@ const CHECKS = {
  CLEARANCE_INSUFFICIENT:["Agent cleared","Classification no higher than the agent's clearance."],
  STALE_FOR_PURPOSE:["Fresh enough","Stale data is refused when the purpose is time-sensitive."],
  CONCEPT_CONTESTED:["Meaning settled","A contested definition cannot be merged or used for a high-risk decision."],
- EVIDENCE_TYPE_NOT_ALLOWED:["Evidence type allowed","A simulation or synthetic data cannot stand in for observed fact."]
+ EVIDENCE_TYPE_NOT_ALLOWED:["Evidence type allowed","A simulation or synthetic data cannot stand in for observed fact."],
+ OFFICIAL_SOURCE_CONFLICT:["One official source","Two documents may not both be the official source for the same rule, unless someone has decided which one is."]
 };
 const PLAIN = {
  NONE:"Allowed. Every check passed.",
@@ -269,7 +270,8 @@ const PLAIN = {
  CLEARANCE_INSUFFICIENT:"Refused: the agent is not cleared for this classification.",
  STALE_FOR_PURPOSE:"Refused: the data is stale and the purpose needs current figures.",
  CONCEPT_CONTESTED:"Refused: the definition is contested, so it cannot be merged or used for a high-risk decision.",
- EVIDENCE_TYPE_NOT_ALLOWED:"Refused: this is simulated or synthetic content and the purpose needs observed fact."
+ EVIDENCE_TYPE_NOT_ALLOWED:"Refused: this is simulated or synthetic content and the purpose needs observed fact.",
+ OFFICIAL_SOURCE_CONFLICT:"Refused: two documents both claim to be the official source for this rule. The owners must decide which one is official."
 };
 const FIXER = {
  GATE_UNAVAILABLE:"Platform team (restore the policy store)", CONTEXT_UNVERIFIED:"Identity team (issue a signed claim)",
@@ -288,6 +290,8 @@ const SCEN = [
  ["EX-03","A contract under legal hold"],
  ["LN-01","A chunk of that contract, labelled as fine (fixed in v0.2.1)"],
  ["LN-02","A chunk of restricted pay bands, labelled Internal (fixed in v0.2.1)"],
+ ["OS-01","Two departments both declare their refund rule official (fixed in v0.2.2)"],
+ ["AS-02","An old rate unlocked by a date the model guessed (fixed in v0.2.2)"],
  ["EX-06","Two definitions of 'active customer', merged into a KPI"],
  ["EX-21","A question about last year, answered from last year's policy"],
  ["FX-01","An agent that rewrote its own prompt"],
@@ -405,7 +409,7 @@ function lease(){
 ["held","withdrawn"].forEach(id => $(id).addEventListener("input", lease));
 
 // ---- verify ----
-const GROUPS = [["all","All"],["HC","Hard cases"],["EX","Extended"],["FX","Version 0.2 extensions"],["HZ","Horizon cases"],["LN","v0.2.1: chunks and lineage"],["AC","v0.2.1: actions re-check sources"]];
+const GROUPS = [["all","All"],["HC","Hard cases"],["EX","Extended"],["FX","Version 0.2 extensions"],["HZ","Horizon cases"],["LN","v0.2.1: chunks and lineage"],["AC","v0.2.1: actions re-check sources"],["ST","v0.2.2: changes and caches"],["RP","v0.2.2: replay"],["RU","v0.2.2: reuse and handoff"],["OS","v0.2.2: official sources"],["AS","v0.2.2: where the date comes from"]];
 let results = null, group = "all";
 function runAll(){
   results = S.cases.map(c => ({c, r: MFEA.runCase(S, c)}));

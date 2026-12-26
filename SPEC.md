@@ -1,6 +1,6 @@
-# MFEA Control Plane Specification, version 0.2.1 (draft for implementation)
+# MFEA Control Plane Specification, version 0.2.2 (draft for implementation)
 
-Status: draft, version 0.2.1 (fixes findings F-04 to F-07, two of them from public review; every v0.1 and v0.2 case still passes). Companion to the whitepaper *Governing Enterprise Data for AI Agents: MFEA 2.0*.
+Status: draft, version 0.2.2 (fixes findings F-04 to F-10, five of them from public review; every v0.1, v0.2 and v0.2.1 case still passes). Companion to the whitepaper *Governing Enterprise Data for AI Agents: MFEA 2.0*.
 Licence: Apache-2.0 for code; CC BY 4.0 for this text.
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as described in RFC 2119 and RFC 8174 when, and only when, they appear in capitals.
@@ -80,11 +80,14 @@ The gate evaluates these checks. Every failed check MUST be logged. The **primar
 | 12 | STALE_FOR_PURPOSE | Stale and the purpose is time-sensitive | HC-05 |
 | 13 | CONCEPT_CONTESTED | Concept contested and the purpose merges definitions or is high-risk | EX-06 |
 | 14 | EVIDENCE_TYPE_NOT_ALLOWED | (v0.2) Evidence type not allowed for the purpose | FX-02, FX-02c |
+| 15 | OFFICIAL_SOURCE_CONFLICT | (v0.2.2) The asset claims to be the official source of a concept in a scope, another readable asset claims the same, the concept does not name which is official for that scope, and the concept is not marked Contested | OS-01, OS-02 |
 
 - **R-4.5** The primary reason MUST be the minimum-index failed check. *Case: EX-07.*
 - **R-4.6** Effective authority is the intersection of agent, user, resource policy, purpose and context. Delegation MUST only narrow (subset of assets, purposes, actions; no later expiry). *Case: HC-08.*
 - **R-4.7** For a contested concept, a single-scope answer MAY be served with the warning `CONTESTED`; merged figures and high-risk purposes MUST be refused. *Cases: EX-05, EX-06.*
 - **R-4.8** A refused Superseded asset SHOULD return its successor only if the successor is itself readable; otherwise there MUST be no silent fallback. *Cases: HC-04, EX-02.*
+- **R-4.4c** The date for an as-of read MUST state where it came from (`as_of_source`): `record` (a governed field, such as a claim's filing date), `user` (stated by the person) or `model` (inferred by the model from the question). Where a governed record holds the date, the enforcement point MUST take it from that record. A `model` date MUST NOT unlock a Superseded version. The decision logs the date and its source. A request with no source is accepted for compatibility with v0.2 and logged as unstated; Level 2 conformance requires the source. *Cases: AS-01 to AS-03 (O-02, raised by Bharat Patel).*
+- **R-4.10** Exactly one asset is the official source of a concept within a scope. An asset that claims to be (`official_for`, `scope`) while another readable asset claims the same is refused with `OFFICIAL_SOURCE_CONFLICT`, unless the concept names which asset is official for that scope (`official`) or the concept is marked Contested, in which case R-4.7 applies. Superseded or otherwise unreadable claimants do not count. *Cases: OS-01 to OS-05 (finding F-10, raised by Ahmad A.).*
 - **R-4.9** Warnings: EXPIRING_SOON, FRESHNESS_AGING, FRESHNESS_STALE, CONTESTED, HISTORICAL_VERSION. Warnings MUST NOT change the outcome. *Cases: HC-02, HC-05b, EX-05, EX-21.*
 
 ### 4.3 Decision record
@@ -96,6 +99,8 @@ A decision MUST validate against `decision.schema.json` and carry: decision id, 
 - **R-5.1** Deployment modes: *decide-only* (shadow; nothing blocked, everything logged), *proxy* (the PEP serves content only after ALLOW) and *verify-at-use* (the consumer re-checks a cached decision before use). Proxy or verify-at-use is REQUIRED for Level 2.
 - **R-5.2** Content MUST be served only for the resource version and epoch that the decision was made on; otherwise `STALE_DECISION`. *Cases: HC-06, EX-11.*
 - **R-5.3** If the policy store is unreachable the gate MUST fail closed. Edge sites MAY use a signed policy bundle with an expiry; an expired or unsigned bundle MUST fail closed. *Cases: HC-12, EX-13, EX-13b.*
+- **R-5.2a** Every change to governance metadata MUST advance the policy epoch: state, legal hold, classification, purposes, validity dates, jurisdictions, roles, freshness, evidence type, lineage, concept, official source, owner and version. Only fields that cannot change a decision (title, description, display name, notes) are exempt; a field not known to be descriptive counts as governance. Cached decisions, cached answers and held content are fenced by the epoch (R-5.2, R-12.1), so this rule is what makes them expire. `mfea/store.py` is a reference store. *Cases: ST-01 to ST-04 (finding F-08, raised by Vadim Nareyko).*
+- **R-5.5** The metadata store MUST keep the metadata as it stood at each epoch (or enough history to rebuild it), so that any logged decision can be replayed exactly as it was made. *Case: RP-01 (suggested by Closeaim Software Solutions).*
 - **R-5.4** Break-glass access MUST be a named role, time-boxed to at most 4 hours, and logged as such. *Untested in v0.1.*
 
 ## 6. Governed actions
@@ -164,6 +169,9 @@ Most catalogs have C1, C2, C4 and some form of C3 and C5. Certification **expiry
 | F-05 | Public review (Kaushal Khodifad): a source retired between the read and the action did not stop the action. R-12.1 required the re-check, but no contract enforced it | R-6.4; `STALE_SOURCE`; `mfea_act` takes `based_on`; cases AC-01 to AC-05; mutants M46 to M48 |
 | F-06 | Testing the F-04 fix on random lineage: the Rego policy raised an evaluation error when a derived item had two unreadable sources in different states | Rego reports one state deterministically; case LN-13; `tools/rego_differential.py` |
 | F-07 | Random Rego-vs-Python comparison while testing F-04: "worst state" had no defined order. A Superseded item built on a Blocked source could be read by an as-of question, because the item's own state hid the source's | R-4.2 now orders states (Blocked, Uncertified, Superseded); cases LN-14, LN-14b, LN-15; mutant M49 |
+| F-08 | Public review (Vadim Nareyko): an answer cached before a legal hold could be served after it. Cached decisions were fenced by version and epoch, but nothing required a hold, or any governance change, to move the epoch | R-5.2a; reference store `mfea/store.py`; cases ST-01 to ST-04; mutants M59, M60 |
+| F-09 | Public review (Actaclad): held content could be reused for a new answer, or handed to another agent, without a re-check; R-12.1 covered only actions | R-12.1a; `check_reuse`; cases RU-01 to RU-06; mutants M55 to M58 |
+| F-10 | Public review (Ahmad A.): two current documents both declared official for the same rule were both served. "One official source per concept and scope" was stated in the paper but not modelled in the kit | R-4.10; `OFFICIAL_SOURCE_CONFLICT`; cases OS-01 to OS-05; mutants M50 to M53 |
 
 Findings are recorded in `FINDINGS.md` with their reporters. How to report one: `CONTRIBUTING.md`.
 
@@ -195,11 +203,16 @@ These hold in every version. A revision that breaks one is not a version of MFEA
 ### 12.2 v0.2 extensions
 
 - **R-12.1 Content lease.** An ALLOW carries `lease_expires_epoch`. Content held in a context beyond its lease, or after the asset's version or epoch changed, MUST be re-checked before an action uses it (`LEASE_EXPIRED`, `STALE_DECISION`). *Cases: FX-03 to FX-03c.*
+- **R-12.1a Reuse and handoff.** The same re-check applies before held content is used again in any way: in a new answer, an action, or a handoff to another agent. Content passed on without its decision MUST be refused (`NO_DECISION`). In a handoff, the receiving agent MUST obtain its own decision for its own identity, purpose and user; it never inherits the sender's access (I6). *Cases: RU-01 to RU-06 (finding F-09, raised by Actaclad).*
 - **R-12.2 Evidence type.** An asset MAY carry `evidence_type` (observed, declared, inferred, simulated, synthetic; default observed). A purpose MAY list `allowed_evidence`; an asset outside it MUST be refused (`EVIDENCE_TYPE_NOT_ALLOWED`, check 14). *Cases: FX-02 to FX-02c.*
 - **R-12.3 Self-modification.** An agent card MAY carry `certified_definition_hash` (a hash of its prompt, tools, model and memory schema). When the runtime's attested hash differs, the agent's effective state MUST be Uncertified. *Cases: FX-01, FX-01b.*
 - **R-12.4 Delegation chain.** For a chain of spawned or delegated agents, every hop MUST narrow (R-4.6) and the depth MUST NOT exceed the root grant's limit (`DELEGATION_TOO_DEEP`). The composition is owned by the orchestrator's owner. *Cases: FX-04 to FX-04c.*
 - **R-12.5 Horizon cases.** Cases HZ-01 to HZ-04 (foreign issuer, stale sensor feed before actuation, a learning model's failed re-evaluation, a memory of a superseded source) are decided by v0.1 mechanisms. HZ-02 assumes freshness for streams is computed in seconds; that computation is *specified, not built*.
 - **R-12.6 Cryptographic agility.** Signed claims and bundles MUST name their algorithm, and verifiers MUST accept a configured list, so algorithms can be replaced without changing the specification.
+
+### 12.2b v0.2.2 changes
+
+v0.2.2 adds R-4.4c, R-4.10, R-5.2a, R-5.5 and R-12.1a. The new read check, `OFFICIAL_SOURCE_CONFLICT`, is appended as check 15 (R-12.0a), and it fires only on assets that use the new `official_for` field, so every earlier case keeps its outcome and primary reason. R-4.4c changes behaviour only when a request states `as_of_source: model`. Open problem O-02 (raised by Bharat Patel) is closed by R-4.4c.
 
 ### 12.2a v0.2.1 changes
 

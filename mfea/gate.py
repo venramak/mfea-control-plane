@@ -30,8 +30,10 @@ ORDER = [
     # v0.2 extension (SPEC section 12): new checks are appended, never inserted, so every
     # v0.1 decision keeps its outcome and primary reason.
     "EVIDENCE_TYPE_NOT_ALLOWED",
+    # v0.2.2 (finding F-10): appended, never inserted.
+    "OFFICIAL_SOURCE_CONFLICT",
 ]
-SPEC_VERSION = "0.2.1"
+SPEC_VERSION = "0.2.2"
 EVIDENCE_TYPES = ("observed", "declared", "inferred", "simulated", "synthetic")
 
 
@@ -47,6 +49,8 @@ class Decision:
     owner: str | None = None
     successor: str | None = None
     epoch: int | None = None
+    as_of: str | None = None           # v0.2.2 (O-02): the date asked about, and where it came from
+    as_of_source: str | None = None    # record | user | model | None (not stated)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -203,7 +207,10 @@ def decide_read(request: dict, registry: dict | None) -> list[Decision]:
         as_of = request.get("as_of", now)
         # SPEC R-4.4b (finding F-02): a Superseded version stays the authority for the period it
         # governed. An explicit as-of question inside [valid_from, valid_to] may read it.
-        historical = (state == "Superseded" and "as_of" in request and vf and vt and vf <= as_of <= vt)
+        # SPEC R-4.4c (O-02): a date the model inferred from the question never unlocks an old
+        # version; the date must come from a governed record or the user.
+        historical = (state == "Superseded" and "as_of" in request and vf and vt and vf <= as_of <= vt
+                      and request.get("as_of_source") != "model")
         if state not in READABLE and not historical:
             fails.append("NOT_READABLE_STATE")
         elif historical:
@@ -243,8 +250,37 @@ def decide_read(request: dict, registry: dict | None) -> list[Decision]:
         allowed_ev = purpose.get("allowed_evidence")
         if allowed_ev and not r["evidence_types"] <= set(allowed_ev):
             fails.append("EVIDENCE_TYPE_NOT_ALLOWED")
-        out.append(_finish(asset_id, fails, warnings, asset, registry, state))
+        if official_conflict(asset_id, asset, registry, now):
+            fails.append("OFFICIAL_SOURCE_CONFLICT")
+        d = _finish(asset_id, fails, warnings, asset, registry, state)
+        if "as_of" in request:
+            d.as_of, d.as_of_source = request["as_of"], request.get("as_of_source")
+        out.append(d)
     return out
+
+
+def official_conflict(asset_id: str, asset: dict, registry: dict, now: str) -> bool:
+    """SPEC R-4.10 (finding F-10): exactly one official source per concept and scope.
+
+    An asset that claims to be the official source of a concept in a scope is refused when another
+    readable asset claims the same concept and scope, unless the concept names which one is official
+    for that scope, or the concept is already marked Contested (then the contested rules apply).
+    """
+    concept = asset.get("official_for")
+    if not concept:
+        return False
+    scope = asset.get("scope", "default")
+    c = registry.get("concepts", {}).get(concept, {})
+    if c.get("contested"):
+        return False
+    claimants = sorted(
+        aid for aid, a in registry.get("assets", {}).items()
+        if a.get("official_for") == concept and a.get("scope", "default") == scope
+        and _own_state(a, now) in READABLE)
+    if len(claimants) < 2:
+        return False
+    declared = (c.get("official") or {}).get(scope)
+    return declared != asset_id
 
 
 def _finish(asset_id, fails, warnings, asset, registry, state=None) -> Decision:
@@ -361,6 +397,33 @@ def check_lease(decision: dict, now_epoch: int, current_asset: dict, current_epo
     if now_epoch > int(decision.get("lease_expires_epoch", 0)):
         return "DENY:LEASE_EXPIRED"
     return verify_at_enforcement(decision, current_asset, current_epoch)
+
+
+def check_reuse(decision: dict | None, now_epoch: int, current_asset: dict | None, current_epoch: int,
+                use: str = "answer", receiver: str | None = None, registry: dict | None = None,
+                request: dict | None = None) -> str:
+    """SPEC R-12.1a (finding F-09): held content is re-checked before every reuse, not only before
+    an action: in a new answer, an action or a handoff to another agent. Content passed on without
+    its decision is refused. In a handoff the receiving agent gets its own decision: authority only
+    narrows when it is handed on (I6), so the receiver never inherits the sender's access."""
+    if not decision:
+        return "DENY:NO_DECISION"
+    if decision.get("outcome") != "ALLOW":
+        return "DENY"
+    if now_epoch > int(decision.get("lease_expires_epoch", 0)):
+        return "DENY:LEASE_EXPIRED"
+    if current_asset is None:
+        return "DENY:STALE_DECISION"
+    v = verify_at_enforcement(decision, current_asset, current_epoch)
+    if v != "ALLOW":
+        return v
+    if use == "handoff":
+        req = dict(request or {})
+        req["agent"], req["assets"] = receiver, [decision.get("asset_id")]
+        d = decide_read(req, registry)[0]
+        if d.outcome != "ALLOW":
+            return "DENY:" + d.primary_reason
+    return "ALLOW"
 
 
 def check_delegation_chain(chain: list[dict], max_depth: int = 3) -> str:

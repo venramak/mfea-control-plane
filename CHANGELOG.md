@@ -2,6 +2,25 @@
 
 All changes to the specification and the kit. Versions follow `SPEC.md` section 12.1: a minor version adds rules, checks or cases and never changes the outcome or primary reason of an earlier version's case.
 
+## v0.2.2 (2026-12-26)
+
+Fixes three more gaps and closes one open problem, all raised in public review. Thank you to **Vadim Nareyko**, **Actaclad**, **Ahmad A.**, **Bharat Patel** and **Closeaim Software Solutions**.
+
+### Fixed
+- **Every governance change moves the policy epoch (F-08, reported by Vadim Nareyko).** Cached decisions, cached answers and held content are fenced by the epoch, but nothing required a legal hold, or any other governance change, to move it. Now every change does, except purely descriptive fields; an unknown field counts as governance (R-5.2a). `mfea/store.py` is a reference store that shows the rule.
+- **Held content is re-checked before every reuse and handoff (F-09, raised by Actaclad).** Before, only actions re-checked. Now a new answer, an action and a handoff all do; content passed on without its decision is refused; and a receiving agent gets its own decision instead of inheriting the sender's access (R-12.1a, `check_reuse`).
+- **Exactly one official source per concept and scope (F-10, raised by Ahmad A.).** Two readable documents that both claim to be official for the same rule and scope are refused with the new reason `OFFICIAL_SOURCE_CONFLICT`, until the concept names which is official or the conflict is recorded as Contested (R-4.10).
+
+### Added
+- **Where the date of a past-period question comes from (O-02, raised by Bharat Patel).** A request states the date's source: record, user or model. A model-inferred date never unlocks an old version, and the decision logs the date and its source (R-4.4c). The MCP tool `mfea_read` takes `as_of_source`.
+- **Replayable decisions (suggested by Closeaim Software Solutions).** The store keeps the metadata at each epoch, so a logged decision can be replayed exactly as it was made (R-5.5).
+- 19 conformance cases (ST, RP, RU, OS, AS): 104 in all, 67 read cases checked on Python and Rego.
+- 12 seeded faults (M50 to M61), including faults in the reference store: 61 in all, all caught.
+- Both random comparisons now cover official sources and date sources: Python vs JavaScript 15,000 decisions with all 15 refusal reasons exercised; Rego vs Python 1,200 decisions on each of two seeds; 0 mismatches.
+
+### Unchanged
+- Every v0.1, v0.2 and v0.2.1 case keeps its outcome and primary reason. The new check is appended as check 15.
+
 ## v0.2.1 (2026-12-24)
 
 Fixes four gaps, two of them reported in public review of the whitepaper in its first two days. Thank you to **Vadim Nareyko**, **Kaushal Khodifad** and **Afzal Hussain**.

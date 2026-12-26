@@ -52,13 +52,20 @@ def build_server(registry: dict, content: dict[str, str], claims_provider: Calla
         return out
 
     @srv.tool()
-    def mfea_read(asset_ids: list[str], purpose: str, as_of: str | None = None) -> list[dict]:
-        """Ask the gate to read assets for a purpose. Content is returned only when allowed."""
+    def mfea_read(asset_ids: list[str], purpose: str, as_of: str | None = None,
+                  as_of_source: str | None = None) -> list[dict]:
+        """Ask the gate to read assets for a purpose. Content is returned only when allowed.
+
+        as_of_source says where a past date came from: "record" (a governed field such as a claim's
+        filing date), "user" (stated by the person) or "model" (inferred from the question). A
+        model-inferred date never unlocks a superseded version (SPEC R-4.4c)."""
         today, epoch_s = now()
         req = {"agent": agent_id, "purpose": purpose, "assets": asset_ids, "now": today, "now_epoch": epoch_s,
                "context": {"claims": claims_provider()}}
         if as_of:
             req["as_of"] = as_of
+            if as_of_source:
+                req["as_of_source"] = as_of_source
         results = []
         for d in gate.decide_read(req, registry):
             rec = asdict(d) | {"decision_id": "dec-" + uuid.uuid4().hex[:12], "purpose": purpose, "agent": agent_id,

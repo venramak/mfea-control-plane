@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = (ROOT / "mfea" / "gate.py").read_text()
+STORE_SRC = (ROOT / "mfea" / "store.py").read_text()
 
 MUTANTS = [
     ("M01 Expiring not readable", 'READABLE = {"Certified", "Expiring"}', 'READABLE = {"Certified"}'),
@@ -43,10 +44,10 @@ MUTANTS = [
     ("M23 Training purpose not checked", 'if src is None or "training" not in src.get("purposes", []):', 'if src is None:'),
     ("M24 Model classification may drop", 'if LEVEL[model.get("classification", "Public")] < top:', 'if False:'),
     ("M26 As-of unlocks any state", 'historical = (state == "Superseded" and', 'historical = (state != "Certified" and'),
-    ("M27 As-of ignores the period", 'and vf and vt and vf <= as_of <= vt)', 'and vf and vt)'),
+    ("M27 As-of ignores the period", 'and vf and vt and vf <= as_of <= vt\n', 'and vf and vt\n'),
     ("M28 Self-modification ignored", 'if cert_hash and request.get("agent_definition_hash") != cert_hash:', 'if False:'),
     ("M29 Evidence type ignored", 'if allowed_ev and not r["evidence_types"] <= set(allowed_ev):', 'if False:'),
-    ("M30 Lease expiry ignored", 'if now_epoch > int(decision.get("lease_expires_epoch", 0)):', 'if False:'),
+    ("M30 Lease expiry ignored", 'if now_epoch > int(decision.get("lease_expires_epoch", 0)):\n        return "DENY:LEASE_EXPIRED"\n    return verify', 'if False:\n        return "DENY:LEASE_EXPIRED"\n    return verify'),
     ("M31 Chain only checks first hop", 'for parent, child in zip(chain, chain[1:]):', 'for parent, child in zip(chain[:2], chain[1:2]):'),
     ("M32 Chain depth unbounded", 'if len(chain) - 1 > max_depth:', 'if False:'),
     ("M33 New check inserted early, not appended", '    "LEGAL_HOLD",\n    "NOT_READABLE_STATE",', '    "LEGAL_HOLD",\n    "EVIDENCE_TYPE_NOT_ALLOWED",\n    "NOT_READABLE_STATE",'),
@@ -70,11 +71,24 @@ MUTANTS = [
     ("M47 Action ignores a source's current state", 'if effective_state(current, registry, now or "") not in READABLE:', 'if False:'),
     ("M48 Action may skip required sources", 'if action.get("requires_sources") and not relied_on:', 'if False:'),
     ("M49 Superseded can hide a worse source state", "return max(bad, key=lambda s: STATE_RANK.get(s, 4))", "return min(bad, key=lambda s: STATE_RANK.get(s, 4))"),
+    # v0.2.2: F-08 (store), F-09 (reuse and handoff), F-10 (official source), O-02 (date source), replay
+    ("M50 Official-source conflict ignored", "if official_conflict(asset_id, asset, registry, now):", "if False:"),
+    ("M51 Declared official source not honoured", "return declared != asset_id", "return True"),
+    ("M52 Contested flag does not take over", 'if c.get("contested"):\n        return False\n    claimants', 'claimants'),
+    ("M53 Superseded claimant still counts", "and _own_state(a, now) in READABLE)", ")"),
+    ("M54 Model-inferred date unlocks old version", 'and request.get("as_of_source") != "model")', ")"),
+    ("M55 Reuse ignores the lease", 'return "DENY:LEASE_EXPIRED"\n    if current_asset is None:', 'pass\n    if current_asset is None:'),
+    ("M56 Handoff inherits the sender's access", 'if use == "handoff":', "if False:"),
+    ("M57 Content handed on without a decision", 'return "DENY:NO_DECISION"', 'return "ALLOW"'),
+    ("M58 Reuse ignores a changed epoch", "    v = verify_at_enforcement(decision, current_asset, current_epoch)\n    if v != \"ALLOW\":\n        return v\n", ""),
+    ("M59 Store: governance change does not move the epoch", "if record.get(field) != value and field not in DESCRIPTIVE_FIELDS:", "if False:", "store"),
+    ("M60 Store: descriptive edit moves the epoch", "if record.get(field) != value and field not in DESCRIPTIVE_FIELDS:", "if record.get(field) != value:", "store"),
+    ("M61 Store: replay uses today's metadata", 'snapshot = self.history.get(decision.get("epoch"))', "snapshot = self.registry", "store"),
 ]
 
 
-def load(src: str) -> types.ModuleType:
-    mod = types.ModuleType("mfea.gate")
+def load(src: str, name: str = "mfea.gate") -> types.ModuleType:
+    mod = types.ModuleType(name)
     exec(compile(src, "gate_mutant.py", "exec"), mod.__dict__)
     return mod
 
@@ -84,9 +98,13 @@ def main():
     sys.path.insert(0, str(ROOT / "conformance"))
     import run as runner  # noqa: E402
     results = []
-    for name, old, new in MUTANTS:
-        assert SRC.count(old) == 1, f"{name}: anchor not unique or missing"
-        runner.gate = load(SRC.replace(old, new))
+    real_gate, real_store = runner.gate, runner.store_mod
+    for name, old, new, *target in MUTANTS:
+        on_store = target == ["store"]
+        src = STORE_SRC if on_store else SRC
+        assert src.count(old) == 1, f"{name}: anchor not unique or missing"
+        runner.gate = real_gate if on_store else load(src.replace(old, new))
+        runner.store_mod = load(src.replace(old, new), "mfea.store") if on_store else real_store
         rows, ok = runner.run(opa=None)
         killers = [r["id"] for r in rows if not r["pass"]]
         results.append({"mutant": name, "killed": not ok, "killed_by": killers})

@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use or replicate this kit, please cite it as below."
 title: "MFEA Control Plane Kit: specification, reference gate and evaluation protocol"
-version: 0.2.1
-date-released: 2026-12-24
+version: 0.2.2
+date-released: 2026-12-26
 license: Apache-2.0
 authors:
   - family-names: Rao

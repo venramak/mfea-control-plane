@@ -16,6 +16,7 @@ order := [
 	"AGENT_NOT_ALLOWED", "USER_NOT_ALLOWED", "CLEARANCE_INSUFFICIENT",
 	"STALE_FOR_PURPOSE", "CONCEPT_CONTESTED",
 	"EVIDENCE_TYPE_NOT_ALLOWED", # v0.2: appended, never inserted
+	"OFFICIAL_SOURCE_CONFLICT", # v0.2.2 (F-10): appended, never inserted
 ]
 
 req := input.request
@@ -147,7 +148,24 @@ eff_stale(a) if {
 # ---- per-asset failures ----
 fails(id) := common | {"UNKNOWN_ASSET"} if not reg.assets[id]
 
-fails(id) := common | asset_fails(reg.assets[id]) if reg.assets[id]
+fails(id) := (common | asset_fails(reg.assets[id])) | {"OFFICIAL_SOURCE_CONFLICT" | official_conflict(id)} if reg.assets[id]
+
+# SPEC R-4.10 (finding F-10): exactly one official source per concept and scope.
+official_conflict(id) if {
+	a := reg.assets[id]
+	c := a.official_for
+	scope := object.get(a, "scope", "default")
+	concept := object.get(object.get(reg, "concepts", {}), c, {})
+	not object.get(concept, "contested", false) == true
+	claimants := {k |
+		some k, x in reg.assets
+		object.get(x, "official_for", "") == c
+		object.get(x, "scope", "default") == scope
+		own_state(x) in readable
+	}
+	count(claimants) > 1
+	object.get(object.get(concept, "official", {}), scope, "") != id
+}
 
 asset_fails(a) := {f | some f in order; chk(f, a)}
 
@@ -162,6 +180,7 @@ chk("NOT_READABLE_STATE", a) if {
 historical(a) if {
 	eff_state(a) == "Superseded"
 	req.as_of
+	object.get(req, "as_of_source", "") != "model" # R-4.4c (O-02): a model-inferred date never unlocks
 	eff_vf(a) <= req.as_of
 	req.as_of <= eff_vt(a)
 }

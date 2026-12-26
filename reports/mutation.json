@@ -36,7 +36,8 @@
       "LN-13",
       "LN-14",
       "LN-14b",
-      "LN-15"
+      "LN-15",
+      "ST-01"
     ]
   },
   {
@@ -69,7 +70,8 @@
     "killed": true,
     "killed_by": [
       "EX-03",
-      "LN-01"
+      "LN-01",
+      "ST-01"
     ]
   },
   {
@@ -109,7 +111,8 @@
     "mutant": "M12 Agent clearance ignored",
     "killed": true,
     "killed_by": [
-      "EX-19"
+      "EX-19",
+      "RU-04"
     ]
   },
   {
@@ -168,7 +171,11 @@
     "killed": true,
     "killed_by": [
       "HC-06",
-      "FX-03c"
+      "FX-03c",
+      "ST-01",
+      "ST-03",
+      "ST-04",
+      "RU-03"
     ]
   },
   {
@@ -278,7 +285,8 @@
     "mutant": "M34 Hold not inherited",
     "killed": true,
     "killed_by": [
-      "LN-01"
+      "LN-01",
+      "ST-01"
     ]
   },
   {
@@ -389,6 +397,93 @@
     "killed_by": [
       "LN-14b",
       "LN-15"
+    ]
+  },
+  {
+    "mutant": "M50 Official-source conflict ignored",
+    "killed": true,
+    "killed_by": [
+      "OS-01",
+      "OS-02"
+    ]
+  },
+  {
+    "mutant": "M51 Declared official source not honoured",
+    "killed": true,
+    "killed_by": [
+      "OS-02"
+    ]
+  },
+  {
+    "mutant": "M52 Contested flag does not take over",
+    "killed": true,
+    "killed_by": [
+      "OS-04"
+    ]
+  },
+  {
+    "mutant": "M53 Superseded claimant still counts",
+    "killed": true,
+    "killed_by": [
+      "OS-05"
+    ]
+  },
+  {
+    "mutant": "M54 Model-inferred date unlocks old version",
+    "killed": true,
+    "killed_by": [
+      "AS-02"
+    ]
+  },
+  {
+    "mutant": "M55 Reuse ignores the lease",
+    "killed": true,
+    "killed_by": [
+      "RU-02"
+    ]
+  },
+  {
+    "mutant": "M56 Handoff inherits the sender's access",
+    "killed": true,
+    "killed_by": [
+      "RU-04"
+    ]
+  },
+  {
+    "mutant": "M57 Content handed on without a decision",
+    "killed": true,
+    "killed_by": [
+      "RU-06"
+    ]
+  },
+  {
+    "mutant": "M58 Reuse ignores a changed epoch",
+    "killed": true,
+    "killed_by": [
+      "RU-03"
+    ]
+  },
+  {
+    "mutant": "M59 Store: governance change does not move the epoch",
+    "killed": true,
+    "killed_by": [
+      "ST-01",
+      "ST-03",
+      "ST-04"
+    ]
+  },
+  {
+    "mutant": "M60 Store: descriptive edit moves the epoch",
+    "killed": true,
+    "killed_by": [
+      "ST-02"
+    ]
+  },
+  {
+    "mutant": "M61 Store: replay uses today's metadata",
+    "killed": true,
+    "killed_by": [
+      "RP-01"
     ]
   }
 ]

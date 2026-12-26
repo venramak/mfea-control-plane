@@ -1464,6 +1464,318 @@
       "rego": "n/a (Python-only contract in v0.1)",
       "pass": true,
       "problems": []
+    },
+    {
+      "id": "ST-01",
+      "title": "Hold placed on a source after an answer was cached (reported by Vadim Nareyko)",
+      "type": "store",
+      "since": "0.2.2",
+      "python": {
+        "epoch_moved": true,
+        "cached": "DENY:STALE_DECISION",
+        "fresh": "LEGAL_HOLD"
+      },
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "ST-02",
+      "title": "Descriptive edit only: the cached decision stays valid",
+      "type": "store",
+      "since": "0.2.2",
+      "python": {
+        "epoch_moved": false,
+        "cached": "ALLOW",
+        "fresh": "NONE"
+      },
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "ST-03",
+      "title": "Classification raised on the source: cached decisions are fenced",
+      "type": "store",
+      "since": "0.2.2",
+      "python": {
+        "epoch_moved": true,
+        "cached": "DENY:STALE_DECISION"
+      },
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "ST-04",
+      "title": "An unknown new field counts as governance (fails closed)",
+      "type": "store",
+      "since": "0.2.2",
+      "python": {
+        "epoch_moved": true,
+        "cached": "DENY:STALE_DECISION",
+        "fresh": "NONE"
+      },
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "RP-01",
+      "title": "A decision replayed at its own epoch gives the same answer after the policy changed",
+      "type": "replay",
+      "since": "0.2.2",
+      "python": {
+        "replay": "NONE",
+        "fresh": "NOT_READABLE_STATE"
+      },
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "RU-01",
+      "title": "Held content reused for a new answer within its lease",
+      "type": "reuse",
+      "since": "0.2.2",
+      "python": "ALLOW",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "RU-02",
+      "title": "Held content reused for a new answer after its lease ran out (raised by Actaclad)",
+      "type": "reuse",
+      "since": "0.2.2",
+      "python": "DENY:LEASE_EXPIRED",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "RU-03",
+      "title": "Held content reused after a hold was placed and the epoch moved",
+      "type": "reuse",
+      "since": "0.2.2",
+      "python": "DENY:STALE_DECISION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "RU-04",
+      "title": "Restricted content handed to an agent without clearance",
+      "type": "reuse",
+      "since": "0.2.2",
+      "python": "DENY:CLEARANCE_INSUFFICIENT",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "RU-05",
+      "title": "Internal content handed to an agent cleared for it",
+      "type": "reuse",
+      "since": "0.2.2",
+      "python": "ALLOW",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "RU-06",
+      "title": "Content handed on without its decision",
+      "type": "reuse",
+      "since": "0.2.2",
+      "python": "DENY:NO_DECISION",
+      "rego": "n/a (Python-only contract in v0.1)",
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "OS-01",
+      "title": "Two current official sources for one rule, nothing recorded (raised by Ahmad A.)",
+      "type": "read",
+      "since": "0.2.2",
+      "python": {
+        "refund-finance": [
+          "DENY",
+          "OFFICIAL_SOURCE_CONFLICT"
+        ],
+        "refund-sales": [
+          "DENY",
+          "OFFICIAL_SOURCE_CONFLICT"
+        ]
+      },
+      "rego": {
+        "refund-finance": [
+          "DENY",
+          "OFFICIAL_SOURCE_CONFLICT"
+        ],
+        "refund-sales": [
+          "DENY",
+          "OFFICIAL_SOURCE_CONFLICT"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "OS-02",
+      "title": "The concept names which one is official for the scope",
+      "type": "read",
+      "since": "0.2.2",
+      "python": {
+        "refund-finance": [
+          "ALLOW",
+          "NONE"
+        ],
+        "refund-sales": [
+          "DENY",
+          "OFFICIAL_SOURCE_CONFLICT"
+        ]
+      },
+      "rego": {
+        "refund-finance": [
+          "ALLOW",
+          "NONE"
+        ],
+        "refund-sales": [
+          "DENY",
+          "OFFICIAL_SOURCE_CONFLICT"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "OS-03",
+      "title": "Same rule, different scopes: no conflict",
+      "type": "read",
+      "since": "0.2.2",
+      "python": {
+        "refund-finance": [
+          "ALLOW",
+          "NONE"
+        ],
+        "refund-sales": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "refund-finance": [
+          "ALLOW",
+          "NONE"
+        ],
+        "refund-sales": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "OS-04",
+      "title": "Conflict already recorded as contested: the contested rules apply",
+      "type": "read",
+      "since": "0.2.2",
+      "python": {
+        "refund-finance": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "refund-finance": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "OS-05",
+      "title": "The other claimant was superseded: no conflict",
+      "type": "read",
+      "since": "0.2.2",
+      "python": {
+        "refund-finance": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "refund-finance": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "AS-01",
+      "title": "Past-period question, date taken from the record",
+      "type": "read",
+      "since": "0.2.2",
+      "python": {
+        "rates-fy25": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "rates-fy25": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "AS-02",
+      "title": "Same question, date inferred by the model from the text (raised by Bharat Patel)",
+      "type": "read",
+      "since": "0.2.2",
+      "python": {
+        "rates-fy25": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "rego": {
+        "rates-fy25": [
+          "DENY",
+          "NOT_READABLE_STATE"
+        ]
+      },
+      "pass": true,
+      "problems": []
+    },
+    {
+      "id": "AS-03",
+      "title": "Same question, date stated by the user",
+      "type": "read",
+      "since": "0.2.2",
+      "python": {
+        "rates-fy25": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "rego": {
+        "rates-fy25": [
+          "ALLOW",
+          "NONE"
+        ]
+      },
+      "pass": true,
+      "problems": []
     }
   ]
 }

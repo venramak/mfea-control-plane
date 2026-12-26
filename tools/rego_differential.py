@@ -28,9 +28,11 @@ def main():
             if rng.random() < .1: x["jurisdictions"] = rng.sample(["IN", "EU"], 1)
             if rng.random() < .1: x["state"] = rng.choice(["Uncertified", "Certified", "Superseded", "Blocked"])
             if rng.random() < .05: x["freshness"] = "Stale"
+            if rng.random() < .1: x["official_for"], x["scope"] = "refund_policy", rng.choice(["IN", "EU"])
         req = copy.deepcopy(s["base_request"]); req["assets"] = rng.sample(assets, 4); req["purpose"] = rng.choice(list(reg0["purposes"]))
         if rng.random() < .3: req["context"]["subject_jurisdiction"] = rng.choice(["IN", "EU"])
         if rng.random() < .3: req["context"]["claims"]["sub"] = "u-internal"
+        if rng.random() < .3: req["as_of_source"] = rng.choice(["record", "user", "model"])
         if rng.random() < .2: req["as_of"] = rng.choice(["2024-10-01", "2026-01-15"])
         py = [asdict(d) for d in gate.decide_read(req, reg)]
         out = subprocess.run([a.opa, "eval", "-f", "json", "-d", str(ROOT / "policy" / "mfea.rego"), "-I", "data.mfea.decisions"],

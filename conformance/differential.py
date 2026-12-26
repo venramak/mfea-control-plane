@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from mfea import gate  # noqa: E402
 
-FIELDS = ["outcome", "primary_reason", "all_failed_checks", "warnings", "state", "successor"]
+FIELDS = ["outcome", "primary_reason", "all_failed_checks", "warnings", "state", "successor", "as_of", "as_of_source"]
 JS = """const M=require(process.argv[2]),F=require(process.argv[3]);let diff=0,n=0;const r={};
 for(const f of F){M.decideRead(f.req,f.reg).forEach((d,i)=>{n++;r[d.primary_reason]=(r[d.primary_reason]||0)+1;
 for(const k of %s)if(JSON.stringify(d[k]??null)!==JSON.stringify(f.py[i][k]??null))diff++;})}
@@ -39,6 +39,7 @@ def main():
             if rng.random() < .08: x["jurisdictions"] = rng.sample(["IN", "EU", "US"], rng.choice([1, 2]))
             if rng.random() < .06: x["allowed_agent_roles"] = rng.sample(["assistant", "finance-bot"], 1)
             if rng.random() < .06: x["allowed_user_roles"] = rng.sample(["employee", "hr_head"], 1)
+            if rng.random() < .08: x["official_for"], x["scope"] = "refund_policy", rng.choice(["IN", "EU"])
             if rng.random() < .06: x["valid_from"], x["valid_to"] = rng.choice([("2025-04-01", "2026-03-31"), ("2026-04-01", "2027-03-31")])
         ag = reg["agents"]["hr-assistant"]
         if rng.random() < .2: ag["clearance"] = rng.choice(cls)
@@ -49,6 +50,7 @@ def main():
             if rng.random() < .15: p["time_sensitive"] = rng.random() < .5
         req = copy.deepcopy(s["base_request"]); req["purpose"] = rng.choice(purposes); req["assets"] = rng.sample(assets, 3)
         if rng.random() < .2: req.setdefault("context", {})["subject_jurisdiction"] = rng.choice(["IN", "EU"])
+        if rng.random() < .3: req["as_of_source"] = rng.choice(["record", "user", "model"])
         if rng.random() < .3: req["as_of"] = rng.choice(["2024-10-01", "2026-01-15", "2026-12-22"])
         if rng.random() < .1: req["agent_definition_hash"] = rng.choice(["h1", "h2"])
         c = req["context"]["claims"]; r = rng.random()

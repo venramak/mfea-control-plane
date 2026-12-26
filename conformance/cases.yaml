@@ -18,6 +18,8 @@ base_registry:
       autonomy_tier: confirm
       actions: [apply_discount, create_ticket]
       owner: hr-owner
+    # v0.2.2: a second agent, for handoffs (finding F-09)
+    summary-bot: {state: Certified, certification_expires: "2027-06-30", purposes: [answer_policy_question], clearance: Internal, role: assistant, autonomy_tier: suggest, actions: [], owner: hr-owner}
   users:
     u-internal: {clearance: Internal, role: employee}
     u-restricted: {clearance: Restricted, role: hr_head}
@@ -30,6 +32,7 @@ base_registry:
   concepts:
     leave_policy: {contested: false}
     active_customer: {contested: true}
+    refund_policy: {contested: false}
   actions:
     apply_discount: {requires_tier: act, auto_limit: 5}
     create_ticket: {requires_tier: confirm}
@@ -70,6 +73,9 @@ base_registry:
     chunk-r25-14: {type: chunk, version: c1, derived_from: [rates-fy25], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: tax-owner}
     chunk-mixed-14: {type: chunk, version: c1, derived_from: [rates-fy25, lapsed-sop], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: tax-owner}
     summary-fy25: {type: summary, state: Superseded, version: sm1, valid_from: "2024-04-01", valid_to: "2025-03-31", derived_from: [rates-v2], purposes: [answer_policy_question], classification: Internal, owner: tax-owner}
+    # v0.2.2 official-source fixtures (finding F-10): two departments each declare their refund rule official
+    refund-finance: {version: rf1, official_for: refund_policy, scope: IN, concept: refund_policy, purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: finance-owner}
+    refund-sales: {version: rs1, official_for: refund_policy, scope: IN, concept: refund_policy, purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: sales-owner}
     deep-0: {version: d0, purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
     deep-1: {version: d1, derived_from: [deep-0], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
     deep-2: {version: d2, derived_from: [deep-1], purposes: [answer_policy_question], state: Certified, certification_expires: "2027-05-31", classification: Internal, owner: hr-owner}
@@ -300,3 +306,49 @@ cases:
      relied_on: [{asset_id: policy-leave-v7, outcome: ALLOW, resource_version: v7, epoch: 42}], expect: STALE_SOURCE}
   - {id: AC-05, since: "0.2.1", title: "Action declared as resting on sources, none supplied", type: action, action: create_ticket, params: {idempotency_key: k-14},
      registry: {actions: {create_ticket: {requires_sources: true}}}, expect: STALE_SOURCE}
+  # ---- v0.2.2: finding F-08, every governance change moves the epoch (reference store) ----
+  - {id: ST-01, since: "0.2.2", type: store, title: "Hold placed on a source after an answer was cached (reported by Vadim Nareyko)", asset: chunk-v7-07,
+     steps: [{key: policy-leave-v7, set: {legal_hold: true}}], expect: {epoch_moved: true, cached: "DENY:STALE_DECISION", fresh: LEGAL_HOLD}}
+  - {id: ST-02, since: "0.2.2", type: store, title: "Descriptive edit only: the cached decision stays valid", asset: chunk-v7-07,
+     steps: [{key: policy-leave-v7, set: {description: "Leave policy, plain-language summary"}}], expect: {epoch_moved: false, cached: ALLOW, fresh: NONE}}
+  - {id: ST-03, since: "0.2.2", type: store, title: "Classification raised on the source: cached decisions are fenced", asset: chunk-v7-07,
+     steps: [{key: policy-leave-v7, set: {classification: Restricted}}], expect: {epoch_moved: true, cached: "DENY:STALE_DECISION"}}
+  - {id: ST-04, since: "0.2.2", type: store, title: "An unknown new field counts as governance (fails closed)", asset: policy-leave-v7,
+     steps: [{key: policy-leave-v7, set: {retention_class: R7}}], expect: {epoch_moved: true, cached: "DENY:STALE_DECISION", fresh: NONE}}
+  # ---- v0.2.2: replayable decisions (suggested by Closeaim Software Solutions) ----
+  - {id: RP-01, since: "0.2.2", type: replay, title: "A decision replayed at its own epoch gives the same answer after the policy changed", asset: policy-leave-v7,
+     steps: [{key: policy-leave-v7, set: {state: Superseded}}], expect: {replay: NONE, fresh: NOT_READABLE_STATE}}
+  # ---- v0.2.2: finding F-09, held content is re-checked before every reuse and handoff ----
+  - {id: RU-01, since: "0.2.2", type: reuse, use: answer, title: "Held content reused for a new answer within its lease", asset: policy-leave-v7, expect: ALLOW}
+  - {id: RU-02, since: "0.2.2", type: reuse, use: answer, title: "Held content reused for a new answer after its lease ran out (raised by Actaclad)", asset: policy-leave-v7,
+     lease_expires_epoch: 1797999000, expect: "DENY:LEASE_EXPIRED"}
+  - {id: RU-03, since: "0.2.2", type: reuse, use: answer, title: "Held content reused after a hold was placed and the epoch moved", asset: policy-leave-v7,
+     registry: {epoch: 43, assets: {policy-leave-v7: {legal_hold: true}}}, expect: "DENY:STALE_DECISION"}
+  - {id: RU-04, since: "0.2.2", type: reuse, use: handoff, receiver: summary-bot, title: "Restricted content handed to an agent without clearance", asset: comp-bands,
+     expect: "DENY:CLEARANCE_INSUFFICIENT"}
+  - {id: RU-05, since: "0.2.2", type: reuse, use: handoff, receiver: summary-bot, title: "Internal content handed to an agent cleared for it", asset: policy-leave-v7, expect: ALLOW}
+  - {id: RU-06, since: "0.2.2", type: reuse, use: handoff, receiver: summary-bot, title: "Content handed on without its decision", asset: policy-leave-v7, no_decision: true,
+     expect: "DENY:NO_DECISION"}
+  # ---- v0.2.2: finding F-10, exactly one official source per concept and scope ----
+  - {id: OS-01, since: "0.2.2", title: "Two current official sources for one rule, nothing recorded (raised by Ahmad A.)", request: {assets: [refund-finance, refund-sales]},
+     expect: {refund-finance: {outcome: DENY, primary_reason: OFFICIAL_SOURCE_CONFLICT}, refund-sales: {outcome: DENY, primary_reason: OFFICIAL_SOURCE_CONFLICT}}}
+  - {id: OS-02, since: "0.2.2", title: "The concept names which one is official for the scope", request: {assets: [refund-finance, refund-sales]},
+     registry: {concepts: {refund_policy: {official: {IN: refund-finance}}}},
+     expect: {refund-finance: {outcome: ALLOW, primary_reason: NONE}, refund-sales: {outcome: DENY, primary_reason: OFFICIAL_SOURCE_CONFLICT}}}
+  - {id: OS-03, since: "0.2.2", title: "Same rule, different scopes: no conflict", request: {assets: [refund-finance, refund-sales]},
+     registry: {assets: {refund-sales: {scope: EU}}},
+     expect: {refund-finance: {outcome: ALLOW, primary_reason: NONE}, refund-sales: {outcome: ALLOW, primary_reason: NONE}}}
+  - {id: OS-04, since: "0.2.2", title: "Conflict already recorded as contested: the contested rules apply", request: {assets: [refund-finance]},
+     registry: {concepts: {refund_policy: {contested: true}}},
+     expect: {refund-finance: {outcome: ALLOW, primary_reason: NONE, warnings: [CONTESTED]}}}
+  - {id: OS-05, since: "0.2.2", title: "The other claimant was superseded: no conflict", request: {assets: [refund-finance]},
+     registry: {assets: {refund-sales: {state: Superseded}}},
+     expect: {refund-finance: {outcome: ALLOW, primary_reason: NONE}}}
+  # ---- v0.2.2: O-02, where the date for a past-period question comes from ----
+  - {id: AS-01, since: "0.2.2", title: "Past-period question, date taken from the record", request: {as_of: "2024-10-01", as_of_source: record, assets: [rates-fy25]},
+     expect: {rates-fy25: {outcome: ALLOW, primary_reason: NONE, warnings: [HISTORICAL_VERSION], as_of_source: record}}}
+  - {id: AS-02, since: "0.2.2", title: "Same question, date inferred by the model from the text (raised by Bharat Patel)", request: {as_of: "2024-10-01", as_of_source: model, assets: [rates-fy25]},
+     expect: {rates-fy25: {outcome: DENY, primary_reason: NOT_READABLE_STATE, as_of_source: model}}}
+  - {id: AS-03, since: "0.2.2", title: "Same question, date stated by the user", request: {as_of: "2024-10-01", as_of_source: user, assets: [rates-fy25]},
+     expect: {rates-fy25: {outcome: ALLOW, primary_reason: NONE, warnings: [HISTORICAL_VERSION]}}}
+
